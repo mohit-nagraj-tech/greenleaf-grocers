@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventory Management - GreenLeaf Grocers</title>
+</head>
+<body>
+
+    <h1>Inventory Management</h1>
+
+    <hr>
+
+    <h2>Low Stock Alerts</h2>
+
+    {% if low_stock_products %}
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Available Stock</th>
+                <th>Reorder Level</th>
+            </tr>
+
+            {% for product in low_stock_products %}
+            <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.category }}</td>
+                <td>{{ product.stock_qty }}</td>
+                <td>{{ product.reorder_level }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No low-stock products found.</p>
+    {% endif %}
+
+    <hr>
+
+    <h2>Products Expiring Within 30 Days</h2>
+
+    {% if expiring_products %}
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>Product</th>
+                <th>Expiry Date</th>
+                <th>Available Stock</th>
+            </tr>
+
+            {% for product in expiring_products %}
+            <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.expiry_date }}</td>
+                <td>{{ product.stock_qty }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No products expiring within 30 days.</p>
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('main.dashboard') }}">Back to Dashboard</a>
+
+</body>
+</html>

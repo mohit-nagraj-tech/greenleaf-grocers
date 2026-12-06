@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sales Reports - GreenLeaf Grocers</title>
+</head>
+<body>
+
+    <h1>GreenLeaf Grocers - Sales Reports</h1>
+
+    <hr>
+
+    <h2>Sales Summary</h2>
+
+    <h3>Total Revenue</h3>
+    <p>₹{{ "%.2f"|format(total_sales) }}</p>
+
+    <h3>Total Bills Generated</h3>
+    <p>{{ total_bills }}</p>
+
+    <hr>
+
+    <a href="{{ url_for('main.sales_history') }}">View Sales History</a>
+
+    <br><br>
+
+    <a href="{{ url_for('main.dashboard') }}">Back to Dashboard</a>
+
+</body>
+</html>
+
+<hr>
+
+<h2>Daily Sales Report</h2>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Date</th>
+        <th>Revenue</th>
+    </tr>
+
+    {% for sale in daily_sales %}
+    <tr>
+        <td>{{ sale.sale_day }}</td>
+        <td>₹{{ "%.2f"|format(sale.revenue) }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="2">No sales available.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<hr>
+
+<h2>Monthly Sales Report</h2>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Month</th>
+        <th>Revenue</th>
+    </tr>
+
+    {% for sale in monthly_sales %}
+    <tr>
+        <td>{{ sale.sale_month }}</td>
+        <td>₹{{ "%.2f"|format(sale.revenue) }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="2">No sales available.</td>
+    </tr>
+    {% endfor %}
+</table>

@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sales History - GreenLeaf Grocers</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f4;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            max-width: 1000px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #ccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #247a43;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #247a43;
+            color: white;
+        }
+
+        .view-btn {
+            background: #247a43;
+            color: white;
+            padding: 8px 12px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            background: #333;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>GreenLeaf Grocers</h1>
+    <h2>Sales History</h2>
+
+    {% if sales %}
+
+    <table>
+        <tr>
+            <th>Bill Number</th>
+            <th>Sale Date</th>
+            <th>Total Amount</th>
+            <th>Action</th>
+        </tr>
+
+        {% for sale in sales %}
+        <tr>
+            <td>{{ sale.id }}</td>
+
+            <td>
+                {{ sale.sale_date.strftime('%d-%m-%Y %I:%M %p') }}
+            </td>
+
+            <td>
+                ₹{{ "%.2f"|format(sale.total_amount) }}
+            </td>
+
+            <td>
+                <a class="view-btn"
+                   href="{{ url_for('main.bill_receipt', sale_id=sale.id) }}">
+                   View Receipt
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+        <p>No sales records available yet.</p>
+
+    {% endif %}
+
+    <a class="back" href="{{ url_for('main.dashboard') }}">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

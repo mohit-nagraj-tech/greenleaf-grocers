@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Billing - GreenLeaf Grocers</title>
+</head>
+<body>
+
+    <h1>GreenLeaf Grocers - Billing System</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p style="color: green;">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <hr>
+
+    <h2>Available Products</h2>
+
+    {% if products %}
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Available Stock</th>
+            </tr>
+
+            {% for product in products %}
+            <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.category }}</td>
+                <td>₹{{ product.unit_price }}</td>
+                <td>{{ product.stock_qty }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No products currently available.</p>
+    {% endif %}
+
+    <hr>
+
+    <h2>Create New Bill</h2>
+
+    <form method="POST" action="{{ url_for('main.create_bill') }}">
+
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>Select Product</th>
+                <th>Quantity</th>
+            </tr>
+
+            {% for i in range(3) %}
+            <tr>
+                <td>
+                    <select name="product_id">
+                        <option value="">Choose Product</option>
+
+                        {% for product in products %}
+                        <option value="{{ product.id }}">
+                            {{ product.name }} - ₹{{ product.unit_price }}
+                            (Stock: {{ product.stock_qty }})
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </td>
+
+                <td>
+                    <input type="number" name="quantity" min="1">
+                </td>
+            </tr>
+            {% endfor %}
+
+        </table>
+
+        <br>
+
+        <button type="submit">Create Bill</button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('main.dashboard') }}">Back to Dashboard</a>
+
+</body>
+</html>

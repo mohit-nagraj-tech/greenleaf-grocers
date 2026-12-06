@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GreenLeaf Grocers - Dashboard</title>
+</head>
+<body>
+
+    <h1>Welcome to GreenLeaf Grocers!</h1>
+
+    <h2>Inventory & Sales Management System</h2>
+
+    <p>Welcome, {{ user.username }}!</p>
+    <p>Your role: {{ user.role }}</p>
+
+    <hr>
+
+    <h3>Dashboard Menu</h3>
+
+    <ul>
+        <li>
+            <a href="{{ url_for('main.products') }}">
+                Product Management
+            </a>
+        </li>
+
+        <li>
+            <a href="{{ url_for('main.inventory') }}">
+                Inventory Management
+            </a>
+        </li>
+
+        <li>
+            <a href="{{ url_for('main.billing') }}">
+                Billing System
+            </a>
+        </li>
+
+        <li>
+            <a href="{{ url_for('main.sales_history') }}">
+                Sales History
+            </a>
+        </li>
+
+        <li>
+    <a href="{{ url_for('main.sales_reports') }}">
+        Sales Reports
+    </a>
+</li>
+
+        <li>
+    <a href="{{ url_for('main.analytics') }}">
+        Analytics Dashboard
+    </a>
+</li>
+    </ul>
+
+    <a href="{{ url_for('main.logout') }}">Logout</a>
+
+</body>
+</html>

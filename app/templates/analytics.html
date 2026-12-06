@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Analytics - GreenLeaf Grocers</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+<body>
+
+    <h1>GreenLeaf Grocers - Analytics Dashboard</h1>
+
+    <hr>
+
+    <h2>Top 10 Best-Selling Products</h2>
+
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Product Name</th>
+            <th>Quantity Sold</th>
+        </tr>
+
+        {% for product in top_products %}
+        <tr>
+            <td>{{ product.name }}</td>
+            <td>{{ product.total_quantity }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="2">No sales data available.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+<h2>Top-Selling Products Chart</h2>
+<canvas id="productChart"></canvas>
+
+<hr>
+
+<h2>Sales by Category</h2>
+
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Category</th>
+            <th>Total Revenue</th>
+        </tr>
+
+        {% for category in category_sales %}
+        <tr>
+            <td>{{ category.category }}</td>
+            <td>₹{{ "%.2f"|format(category.total_revenue) }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="2">No category sales available.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+<h2>Category Revenue Chart</h2>
+<canvas id="categoryChart"></canvas>
+
+<hr>
+
+<a href="{{ url_for('main.dashboard') }}">Back to Dashboard</a>
+
+<script>
+    // Top Products Bar Chart
+    new Chart(document.getElementById("productChart"), {
+        type: "bar",
+        data: {
+            labels: {{ product_labels | tojson }},
+            datasets: [{
+                label: "Quantity Sold",
+                data: {{ product_values | tojson }}
+            }]
+        }
+    });
+
+    // Category Revenue Pie Chart
+    new Chart(document.getElementById("categoryChart"), {
+        type: "pie",
+        data: {
+            labels: {{ category_labels | tojson }},
+            datasets: [{
+                label: "Revenue",
+                data: {{ category_values | tojson }}
+            }]
+        }
+    });
+</script>
+
+</body>
+</html>
+
