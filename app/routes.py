@@ -98,10 +98,11 @@ def dashboard():
     daily_sales = db.session.query(
         db.func.date(Sale.sale_date).label("sale_day"),
         db.func.sum(Sale.total_amount).label("revenue")
-        ).filter(
+    ).filter(
         db.func.date(Sale.sale_date) >= seven_days_ago,
         db.func.date(Sale.sale_date) <= today
-    ).group_by(    db.func.date(Sale.sale_date)
+    ).group_by(
+        db.func.date(Sale.sale_date)
     ).all()
 
     sales_dict = {
@@ -625,7 +626,6 @@ def sales_reports():
         db.func.date(Sale.sale_date).desc()
     ).all()
 
-   
     # Monthly Revenue - SQLite and PostgreSQL compatible
     if db.engine.dialect.name == "postgresql":
         month_expression = db.func.to_char(
@@ -644,6 +644,14 @@ def sales_reports():
     ).order_by(
         month_expression.desc()
     ).all()
+
+    return render_template(
+        "sales_reports.html",
+        total_sales=total_sales,
+        total_bills=total_bills,
+        daily_sales=daily_sales,
+        monthly_sales=monthly_sales
+    )
 
 
 # --------------------------------------------------
@@ -827,7 +835,9 @@ def import_products():
 
             if unit_price < 0 or stock_qty < 0 or reorder_level < 0:
 
-                raise ValueError("Price and stock values cannot be negative.")
+                raise ValueError(
+                    "Price and stock values cannot be negative."
+                )
 
             product = Product(
                 name=name,
