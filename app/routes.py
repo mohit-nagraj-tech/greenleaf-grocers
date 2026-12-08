@@ -98,11 +98,10 @@ def dashboard():
     daily_sales = db.session.query(
         db.func.date(Sale.sale_date).label("sale_day"),
         db.func.sum(Sale.total_amount).label("revenue")
-    ).filter(
-        db.func.date(Sale.sale_date) >= seven_days_ago.isoformat(),
-        db.func.date(Sale.sale_date) <= today.isoformat()
-    ).group_by(
-        db.func.date(Sale.sale_date)
+        ).filter(
+        db.func.date(Sale.sale_date) >= seven_days_ago,
+        db.func.date(Sale.sale_date) <= today
+    ).group_by(    db.func.date(Sale.sale_date)
     ).all()
 
     sales_dict = {
