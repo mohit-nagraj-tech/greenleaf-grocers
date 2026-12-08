@@ -626,26 +626,25 @@ def sales_reports():
         db.func.date(Sale.sale_date).desc()
     ).all()
 
-    # Monthly Revenue
+   
+    # Monthly Revenue - SQLite and PostgreSQL compatible
+    if db.engine.dialect.name == "postgresql":
+        month_expression = db.func.to_char(
+            Sale.sale_date, "YYYY-MM"
+        )
+    else:
+        month_expression = db.func.strftime(
+            "%Y-%m", Sale.sale_date
+        )
+
     monthly_sales = db.session.query(
-        db.func.strftime(
-            "%Y-%m",
-            Sale.sale_date
-        ).label("sale_month"),
+        month_expression.label("sale_month"),
         db.func.sum(Sale.total_amount).label("revenue")
     ).group_by(
-        db.func.strftime("%Y-%m", Sale.sale_date)
+        month_expression
     ).order_by(
-        db.func.strftime("%Y-%m", Sale.sale_date).desc()
+        month_expression.desc()
     ).all()
-
-    return render_template(
-        "sales_reports.html",
-        total_sales=total_sales,
-        total_bills=total_bills,
-        daily_sales=daily_sales,
-        monthly_sales=monthly_sales
-    )
 
 
 # --------------------------------------------------

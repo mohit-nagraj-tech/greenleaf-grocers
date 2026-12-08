@@ -3,16 +3,34 @@ import os
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
-DATABASE_PATH = os.environ.get(
-    "DATABASE_PATH",
-    os.path.join(BASE_DIR, "greenleaf.db")
-)
-
 
 class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY")
+    SECRET_KEY = os.environ.get(
+        "SECRET_KEY",
+        "dev-only-local-key-change-before-production"
+    )
 
-    SQLALCHEMY_DATABASE_URI = "sqlite:///" + DATABASE_PATH
+    DATABASE_URL = os.environ.get("DATABASE_URL")
+
+    if DATABASE_URL:
+        if DATABASE_URL.startswith("postgres://"):
+            DATABASE_URL = DATABASE_URL.replace(
+                "postgres://",
+                "postgresql+psycopg://",
+                1
+            )
+        elif DATABASE_URL.startswith("postgresql://"):
+            DATABASE_URL = DATABASE_URL.replace(
+                "postgresql://",
+                "postgresql+psycopg://",
+                1
+            )
+
+        SQLALCHEMY_DATABASE_URI = DATABASE_URL
+    else:
+        SQLALCHEMY_DATABASE_URI = (
+            "sqlite:///" + os.path.join(BASE_DIR, "greenleaf.db")
+        )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
