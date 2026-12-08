@@ -1,74 +1,464 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Sales Reports - GreenLeaf Grocers</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>GreenLeaf Grocers - Sales Reports</h1>
+{% block title %}Sales Reports - GreenLeaf Grocers{% endblock %}
+{% block header_title %}Sales Reports{% endblock %}
 
-    <hr>
+{% block extra_css %}
+<style>
+.report-page {
+    display:flex;
+    flex-direction:column;
+    gap:23px;
+}
+.report-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+}
+.report-heading p {
+    color:var(--muted);
+    font-size:13px;
+    margin:0;
+}
+.report-actions {
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+}
+.report-btn {
+    border-radius:8px;
+    padding:10px 14px;
+    font-size:12px;
+    font-weight:700;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    transition:.2s;
+}
+.report-btn-primary {
+    background:var(--primary);
+    color:#fff;
+    border:1px solid var(--primary);
+}
+.report-btn-primary:hover {
+    background:var(--primary-dark);
+    color:#fff;
+}
+.report-btn-light {
+    background:#fff;
+    color:#536158;
+    border:1px solid var(--border);
+}
+.report-btn-light:hover {
+    background:#f5f8f6;
+    color:var(--primary-dark);
+}
+.report-stats {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:17px;
+}
+.report-stat {
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    min-height:130px;
+    transition:.2s;
+}
+.report-stat:hover {
+    box-shadow:0 5px 18px rgba(30,70,45,.05);
+    transform:translateY(-2px);
+}
+.stat-label {
+    font-size:12px;
+    color:#78877e;
+    font-weight:650;
+    margin-bottom:10px;
+}
+.stat-value {
+    font-size:27px;
+    font-weight:800;
+    letter-spacing:-.6px;
+    color:#26372c;
+}
+.stat-description {
+    font-size:11px;
+    color:var(--muted);
+    margin-top:7px;
+}
+.stat-icon {
+    width:47px;
+    height:47px;
+    border-radius:11px;
+    background:#eaf5ed;
+    color:#258653;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:20px;
+    flex-shrink:0;
+}
+.report-card {
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:13px;
+    overflow:hidden;
+}
+.report-card-header {
+    padding:19px 22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    border-bottom:1px solid var(--border);
+}
+.report-card-title {
+    display:flex;
+    align-items:center;
+    gap:11px;
+}
+.report-card-title > i {
+    width:37px;
+    height:37px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:10px;
+    background:#eaf5ed;
+    color:#258653;
+    font-size:17px;
+}
+.report-card-title h3 {
+    font-size:14px;
+    font-weight:800;
+    margin:0;
+    color:#344239;
+}
+.report-card-title p {
+    margin:4px 0 0;
+    font-size:11px;
+    color:var(--muted);
+}
+.report-tag {
+    background:#eaf5ed;
+    color:#258653;
+    padding:7px 11px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:750;
+}
+.report-table-wrap { overflow-x:auto; }
+.report-table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:450px;
+}
+.report-table th {
+    background:#f8faf9;
+    padding:14px 22px;
+    text-align:left;
+    color:#849188;
+    font-size:10px;
+    font-weight:750;
+    letter-spacing:.6px;
+    text-transform:uppercase;
+    border-bottom:1px solid var(--border);
+}
+.report-table td {
+    padding:15px 22px;
+    border-bottom:1px solid #f0f3f1;
+    font-size:12px;
+    color:#4e5c53;
+}
+.report-table tr:last-child td { border-bottom:none; }
+.report-table tbody tr:hover { background:#fbfdfb; }
+.report-date {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    font-weight:650;
+    color:#35443a;
+}
+.date-icon {
+    width:33px;
+    height:33px;
+    border-radius:9px;
+    background:#f0f6f1;
+    color:#258653;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.revenue-value {
+    font-weight:800;
+    color:#258653;
+    font-variant-numeric:tabular-nums;
+}
+.revenue-label {
+    font-size:10px;
+    color:#9aa49d;
+    margin-top:3px;
+}
+.empty-report {
+    padding:45px 20px;
+    text-align:center;
+    color:var(--muted);
+}
+.empty-report i {
+    font-size:30px;
+    color:#aab8ae;
+    display:block;
+    margin-bottom:11px;
+}
+.empty-report strong {
+    display:block;
+    color:#526057;
+    font-size:13px;
+    margin-bottom:5px;
+}
+.empty-report span { font-size:11px; }
+.report-footer {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    color:var(--muted);
+    font-size:11px;
+    padding:2px 3px;
+}
+.report-footer i {
+    color:var(--primary);
+    margin-right:5px;
+}
+@media(max-width:700px) {
+    .report-stats { grid-template-columns:1fr; }
+    .report-stat { min-height:115px; padding:18px; }
+    .report-card-header { padding:17px; }
+}
+@media print {
+    .sidebar,
+    .topbar,
+    .report-actions,
+    .report-footer {
+        display:none !important;
+    }
+    .app-main { margin:0 !important; }
+    .page-content { padding:0 !important; }
+    .report-card,
+    .report-stat {
+        box-shadow:none;
+        break-inside:avoid;
+    }
+    body { background:#fff; }
+}
+</style>
+{% endblock %}
 
-    <h2>Sales Summary</h2>
+{% block content %}
 
-    <h3>Total Revenue</h3>
-    <p>₹{{ "%.2f"|format(total_sales) }}</p>
+{% set month_names = {
+    '01':'Jan','02':'Feb','03':'Mar',
+    '04':'Apr','05':'May','06':'Jun',
+    '07':'Jul','08':'Aug','09':'Sep',
+    '10':'Oct','11':'Nov','12':'Dec'
+} %}
 
-    <h3>Total Bills Generated</h3>
-    <p>{{ total_bills }}</p>
+<div class="report-page">
 
-    <hr>
+    <!-- PAGE INTRODUCTION -->
+    <div class="report-heading">
+        <div>
+            <p>Monitor revenue, transactions and business performance.</p>
+        </div>
 
-    <a href="{{ url_for('main.sales_history') }}">View Sales History</a>
+        <div class="report-actions">
+            <button type="button"
+                    class="report-btn report-btn-light"
+                    onclick="window.print()">
+                <i class="bi bi-printer"></i>
+                Print Report
+            </button>
 
-    <br><br>
+            <a href="{{ url_for('main.analytics') }}"
+               class="report-btn report-btn-primary">
+                <i class="bi bi-graph-up-arrow"></i>
+                View Analytics
+            </a>
+        </div>
+    </div>
 
-    <a href="{{ url_for('main.dashboard') }}">Back to Dashboard</a>
+    <!-- SUMMARY CARDS -->
+    <div class="report-stats">
 
-</body>
-</html>
+        <div class="report-stat">
+            <div>
+                <div class="stat-label">Total Sales Revenue</div>
+                <div class="stat-value">
+                    ₹{{ "{:,.2f}".format(total_sales|float) }}
+                </div>
+                <div class="stat-description">
+                    Revenue from all recorded transactions
+                </div>
+            </div>
+            <div class="stat-icon">
+                <i class="bi bi-currency-rupee"></i>
+            </div>
+        </div>
 
-<hr>
+        <div class="report-stat">
+            <div>
+                <div class="stat-label">Total Bills Generated</div>
+                <div class="stat-value">{{ total_bills }}</div>
+                <div class="stat-description">
+                    Completed sales transactions
+                </div>
+            </div>
+            <div class="stat-icon">
+                <i class="bi bi-receipt"></i>
+            </div>
+        </div>
 
-<h2>Daily Sales Report</h2>
+    </div>
 
-<table border="1" cellpadding="10">
-    <tr>
-        <th>Date</th>
-        <th>Revenue</th>
-    </tr>
+    <!-- DAILY SALES REPORT -->
+    <div class="report-card">
 
-    {% for sale in daily_sales %}
-    <tr>
-        <td>{{ sale.sale_day }}</td>
-        <td>₹{{ "%.2f"|format(sale.revenue) }}</td>
-    </tr>
-    {% else %}
-    <tr>
-        <td colspan="2">No sales available.</td>
-    </tr>
-    {% endfor %}
-</table>
+        <div class="report-card-header">
+            <div class="report-card-title">
+                <i class="bi bi-calendar-week"></i>
+                <div>
+                    <h3>Daily Sales Report</h3>
+                    <p>Revenue generated on individual dates</p>
+                </div>
+            </div>
+            <span class="report-tag">{{ daily_sales|length }} Records</span>
+        </div>
 
-<hr>
+        {% if daily_sales %}
+        <div class="report-table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Total Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in daily_sales %}
+                    <tr>
+                        <td>
+                            <div class="report-date">
+                                <span class="date-icon">
+                                    <i class="bi bi-calendar3"></i>
+                                </span>
 
-<h2>Monthly Sales Report</h2>
+                                {% if row.sale_day is string and row.sale_day|length >= 10 %}
+                                    {{ row.sale_day[8:10] }} {{ month_names[row.sale_day[5:7]] }} {{ row.sale_day[0:4] }}
+                                {% else %}
+                                    {{ row.sale_day }}
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="revenue-value">
+                                ₹{{ "{:,.2f}".format(row.revenue|float) }}
+                            </div>
+                            <div class="revenue-label">Daily revenue</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-report">
+            <i class="bi bi-calendar-x"></i>
+            <strong>No daily sales records yet</strong>
+            <span>Daily sales information will appear here after billing.</span>
+        </div>
+        {% endif %}
 
-<table border="1" cellpadding="10">
-    <tr>
-        <th>Month</th>
-        <th>Revenue</th>
-    </tr>
+    </div>
 
-    {% for sale in monthly_sales %}
-    <tr>
-        <td>{{ sale.sale_month }}</td>
-        <td>₹{{ "%.2f"|format(sale.revenue) }}</td>
-    </tr>
-    {% else %}
-    <tr>
-        <td colspan="2">No sales available.</td>
-    </tr>
-    {% endfor %}
-</table>
+    <!-- MONTHLY SALES REPORT -->
+    <div class="report-card">
+
+        <div class="report-card-header">
+            <div class="report-card-title">
+                <i class="bi bi-calendar-month"></i>
+                <div>
+                    <h3>Monthly Sales Report</h3>
+                    <p>Track revenue across different months</p>
+                </div>
+            </div>
+            <span class="report-tag">{{ monthly_sales|length }} Records</span>
+        </div>
+
+        {% if monthly_sales %}
+        <div class="report-table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Total Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in monthly_sales %}
+                    <tr>
+                        <td>
+                            <div class="report-date">
+                                <span class="date-icon">
+                                    <i class="bi bi-calendar3"></i>
+                                </span>
+
+                                {% if row.sale_month is string and row.sale_month|length >= 7 %}
+                                    {{ month_names[row.sale_month[5:7]] }} {{ row.sale_month[0:4] }}
+                                {% else %}
+                                    {{ row.sale_month }}
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="revenue-value">
+                                ₹{{ "{:,.2f}".format(row.revenue|float) }}
+                            </div>
+                            <div class="revenue-label">Monthly revenue</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-report">
+            <i class="bi bi-calendar-x"></i>
+            <strong>No monthly sales records yet</strong>
+            <span>Monthly sales information will appear here after billing.</span>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="report-footer">
+        <span>
+            <i class="bi bi-shield-check"></i>
+            GreenLeaf Grocers · Business Reports
+        </span>
+        <span>All amounts displayed in Indian Rupees (₹)</span>
+    </div>
+
+</div>
+
+{% endblock %}

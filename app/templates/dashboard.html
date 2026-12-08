@@ -1,61 +1,664 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>GreenLeaf Grocers - Dashboard</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>Welcome to GreenLeaf Grocers!</h1>
+{% block title %}Dashboard | GreenLeaf Grocers{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
 
-    <h2>Inventory & Sales Management System</h2>
+{% block extra_css %}
+<style>
+    .dashboard-welcome {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 26px;
+    }
 
-    <p>Welcome, {{ user.username }}!</p>
-    <p>Your role: {{ user.role }}</p>
+    .dashboard-welcome h2 {
+        font-size: 23px;
+        font-weight: 750;
+        letter-spacing: -.8px;
+        margin-bottom: 6px;
+        color: #202b25;
+    }
 
-    <hr>
+    .dashboard-welcome p {
+        color: #89958e;
+        font-size: 13px;
+        margin: 0;
+    }
 
-    <h3>Dashboard Menu</h3>
+    .date-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        border: 1px solid #e9eeeb;
+        padding: 10px 14px;
+        border-radius: 9px;
+        color: #64736a;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
 
-    <ul>
-        <li>
-            <a href="{{ url_for('main.products') }}">
-                Product Management
-            </a>
-        </li>
+    /* KPI CARDS */
 
-        <li>
-            <a href="{{ url_for('main.inventory') }}">
-                Inventory Management
-            </a>
-        </li>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
 
-        <li>
-            <a href="{{ url_for('main.billing') }}">
-                Billing System
-            </a>
-        </li>
+    .stat-card {
+        background: #fff;
+        border: 1px solid #e9eeeb;
+        border-radius: 13px;
+        padding: 21px;
+        min-width: 0;
+        box-shadow: 0 3px 12px rgba(25,55,38,.035);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
 
-        <li>
-            <a href="{{ url_for('main.sales_history') }}">
-                Sales History
-            </a>
-        </li>
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(25,55,38,.07);
+    }
 
-        <li>
-    <a href="{{ url_for('main.sales_reports') }}">
-        Sales Reports
-    </a>
-</li>
+    .stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
 
-        <li>
-    <a href="{{ url_for('main.analytics') }}">
-        Analytics Dashboard
-    </a>
-</li>
-    </ul>
+    .stat-label {
+        color: #849188;
+        font-size: 12px;
+        font-weight: 600;
+    }
 
-    <a href="{{ url_for('main.logout') }}">Logout</a>
+    .stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+    }
 
-</body>
-</html>
+    .icon-green {
+        background: #e8f4ec;
+        color: #258653;
+    }
+
+    .icon-blue {
+        background: #eaf2ff;
+        color: #5686ce;
+    }
+
+    .icon-orange {
+        background: #fff3e5;
+        color: #e69a35;
+    }
+
+    .icon-purple {
+        background: #f1edff;
+        color: #8669c7;
+    }
+
+    .stat-value {
+        font-size: 26px;
+        font-weight: 750;
+        letter-spacing: -1px;
+        color: #26362c;
+        margin-bottom: 7px;
+        overflow-wrap: anywhere;
+    }
+
+    .stat-description {
+        color: #98a39c;
+        font-size: 11px;
+    }
+
+    /* DASHBOARD PANELS */
+
+    .dashboard-panel,
+    .recent-sales {
+        background: #fff;
+        border: 1px solid #e9eeeb;
+        border-radius: 13px;
+        padding: 22px;
+        box-shadow: 0 3px 12px rgba(25,55,38,.035);
+        height: 100%;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 21px;
+        gap: 12px;
+    }
+
+    .panel-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #26362c;
+        margin: 0 0 5px;
+    }
+
+    .panel-subtitle {
+        font-size: 11px;
+        color: #98a39c;
+        margin: 0;
+    }
+
+    .panel-badge {
+        background: #e8f4ec;
+        color: #258653;
+        border-radius: 6px;
+        padding: 7px 10px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 270px;
+        width: 100%;
+    }
+
+    .charts-row {
+        margin-bottom: 24px;
+    }
+
+    /* RECENT SALES */
+
+    .recent-sales {
+        height: auto;
+    }
+
+    .view-all {
+        color: #258653;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .view-all:hover {
+        color: #17643c;
+    }
+
+    .sales-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .sales-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 500px;
+    }
+
+    .sales-table th {
+        text-align: left;
+        background: #f8faf9;
+        color: #89958e;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        padding: 14px;
+        border-bottom: 1px solid #e9eeeb;
+        white-space: nowrap;
+    }
+
+    .sales-table td {
+        padding: 15px 14px;
+        border-bottom: 1px solid #eef1ef;
+        font-size: 12px;
+        color: #526057;
+    }
+
+    .sales-table tbody tr:hover {
+        background: #fafcfb;
+    }
+
+    .sales-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .bill-id {
+        color: #258653 !important;
+        font-weight: 700;
+    }
+
+    .amount {
+        font-weight: 700;
+        color: #26362c !important;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #e8f4ec;
+        color: #258653;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .status-badge i {
+        font-size: 11px;
+    }
+
+    .empty-sales {
+        text-align: center;
+        padding: 38px 15px;
+        color: #89958e;
+        font-size: 13px;
+    }
+
+    .empty-sales i {
+        color: #a9cbb6;
+    }
+
+    @media(max-width: 1100px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media(max-width: 600px) {
+        .dashboard-welcome {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .dashboard-welcome h2 {
+            font-size: 20px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .stat-card {
+            padding: 18px;
+        }
+
+        .chart-container {
+            height: 230px;
+        }
+
+        .dashboard-panel,
+        .recent-sales {
+            padding: 17px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- WELCOME SECTION -->
+
+<div class="dashboard-welcome">
+    <div>
+        <h2>Welcome back, {{ current_user.username }}! 👋</h2>
+        <p>Here's what's happening with your grocery business today.</p>
+    </div>
+
+    <div class="date-label">
+        <i class="bi bi-calendar3"></i>
+        {{ today_date if today_date is defined else "Business Overview" }}
+    </div>
+</div>
+
+<!-- KPI CARDS -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Total Products</span>
+            <div class="stat-icon icon-green">
+                <i class="bi bi-box-seam"></i>
+            </div>
+        </div>
+        <div class="stat-value">{{ total_products|default(0) }}</div>
+        <div class="stat-description">Products in your inventory</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Total Revenue</span>
+            <div class="stat-icon icon-blue">
+                <i class="bi bi-currency-rupee"></i>
+            </div>
+        </div>
+        <div class="stat-value">
+            ₹{{ "%.2f"|format(total_revenue|default(0)|float) }}
+        </div>
+        <div class="stat-description">Revenue from recorded sales</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Low Stock Items</span>
+            <div class="stat-icon icon-orange">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+        </div>
+        <div class="stat-value">{{ low_stock_count|default(0) }}</div>
+        <div class="stat-description">Products requiring attention</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-label">Total Bills</span>
+            <div class="stat-icon icon-purple">
+                <i class="bi bi-receipt"></i>
+            </div>
+        </div>
+        <div class="stat-value">{{ total_bills|default(0) }}</div>
+        <div class="stat-description">Total recorded transactions</div>
+    </div>
+
+</div>
+
+<!-- CHARTS -->
+
+<div class="row g-4 charts-row">
+
+    <!-- SALES PERFORMANCE -->
+
+    <div class="col-lg-8">
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Sales Performance</h3>
+                    <p class="panel-subtitle">Your sales activity over the last 7 days</p>
+                </div>
+                <span class="panel-badge">Last 7 Days</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="salesChart"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- INVENTORY OVERVIEW -->
+
+    <div class="col-lg-4">
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Inventory Overview</h3>
+                    <p class="panel-subtitle">Stock distribution by category</p>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="inventoryChart"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- RECENT SALES -->
+
+<div class="recent-sales">
+
+    <div class="panel-header">
+        <div>
+            <h3 class="panel-title">Recent Sales</h3>
+            <p class="panel-subtitle">Your latest billing transactions</p>
+        </div>
+
+        <a href="{{ url_for('main.sales_history') }}" class="view-all">
+            View All <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    {% if recent_sales %}
+
+    <div class="sales-table-wrapper">
+        <table class="sales-table">
+            <thead>
+                <tr>
+                    <th>Bill ID</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for sale in recent_sales %}
+                <tr>
+                    <td class="bill-id">#{{ sale.id }}</td>
+
+                    <td>
+                        {{ sale.sale_date.strftime('%d %b %Y') if sale.sale_date else 'N/A' }}
+                    </td>
+
+                    <td class="amount">
+                        ₹{{ "%.2f"|format(sale.total_amount|float) }}
+                    </td>
+
+                    <td>
+                        <span class="status-badge">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Completed
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-sales">
+        <i class="bi bi-receipt fs-3 d-block mb-2"></i>
+        No sales transactions available yet.
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // SALES PERFORMANCE CHART
+
+    const salesLabels = {{ sales_labels|default([])|tojson }};
+    const salesValues = {{ sales_values|default([])|tojson }};
+
+    const salesCanvas = document.getElementById("salesChart");
+
+    if (salesCanvas) {
+
+        new Chart(salesCanvas, {
+            type: "bar",
+
+            data: {
+                labels: salesLabels,
+                datasets: [{
+                    label: "Sales Revenue",
+                    data: salesValues,
+                    backgroundColor: "#45a878",
+                    hoverBackgroundColor: "#17643c",
+                    borderRadius: 7,
+                    borderSkipped: false,
+                    maxBarThickness: 38
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        backgroundColor: "#24382b",
+                        titleColor: "#ffffff",
+                        bodyColor: "#e8f4ec",
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false,
+
+                        callbacks: {
+                            label: function(context) {
+                                return " Revenue: ₹" +
+                                    Number(context.raw).toLocaleString("en-IN", {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    });
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        border: {
+                            display: false
+                        },
+                        ticks: {
+                            color: "#89958e",
+                            font: {
+                                family: "Inter",
+                                size: 11
+                            }
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: "#eef2ef",
+                            drawTicks: false
+                        },
+                        border: {
+                            display: false,
+                            dash: [4, 4]
+                        },
+                        ticks: {
+                            padding: 10,
+                            color: "#89958e",
+                            font: {
+                                family: "Inter",
+                                size: 10
+                            },
+                            callback: function(value) {
+                                return "₹" + Number(value).toLocaleString("en-IN");
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // INVENTORY CATEGORY CHART
+
+    const categoryLabels = {{ category_labels|default([])|tojson }};
+    const categoryValues = {{ category_values|default([])|tojson }};
+
+    const inventoryCanvas = document.getElementById("inventoryChart");
+
+    if (inventoryCanvas) {
+
+        const hasInventory = categoryValues.some(value => Number(value) > 0);
+
+        new Chart(inventoryCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: hasInventory ? categoryLabels : ["No inventory"],
+
+                datasets: [{
+                    data: hasInventory ? categoryValues : [1],
+
+                    backgroundColor: hasInventory
+                        ? ["#258653", "#75b995", "#a9d4ba", "#d4e9db", "#4d9b75", "#b5cbbd"]
+                        : ["#e9eeeb"],
+
+                    borderWidth: 3,
+                    borderColor: "#ffffff",
+                    hoverOffset: 7
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "68%",
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: "circle",
+                            padding: 16,
+                            color: "#64736a",
+                            font: {
+                                family: "Inter",
+                                size: 10
+                            }
+                        }
+                    },
+
+                    tooltip: {
+                        enabled: hasInventory,
+                        backgroundColor: "#24382b",
+                        padding: 11,
+                        cornerRadius: 8
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

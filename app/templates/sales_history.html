@@ -1,118 +1,399 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Sales History - GreenLeaf Grocers</title>
+{% extends "base.html" %}
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f4;
-            padding: 30px;
-        }
+{% block title %}Sales History - GreenLeaf Grocers{% endblock %}
+{% block header_title %}Sales History{% endblock %}
 
-        .container {
-            background: white;
-            max-width: 1000px;
-            margin: auto;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px #ccc;
-        }
+{% block extra_css %}
+<style>
+.sales-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:25px;
+}
+.sales-heading p {
+    color:var(--muted);
+    font-size:13px;
+    margin:0;
+}
+.sales-summary {
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:21px;
+    height:100%;
+    transition:.2s;
+}
+.sales-summary:hover {
+    box-shadow:0 5px 18px rgba(30,70,45,.05);
+    transform:translateY(-2px);
+}
+.sales-label {
+    color:var(--muted);
+    font-size:12px;
+    font-weight:600;
+    margin-bottom:9px;
+}
+.sales-value {
+    font-size:25px;
+    font-weight:800;
+    color:#26372c;
+    letter-spacing:-.5px;
+}
+.sales-icon {
+    width:44px;
+    height:44px;
+    display:grid;
+    place-items:center;
+    border-radius:11px;
+    background:#eaf5ed;
+    color:#258653;
+    font-size:19px;
+}
+.sales-caption {
+    color:#929e95;
+    font-size:11px;
+    margin-top:9px;
+}
+.sales-panel {
+    margin-top:24px;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:13px;
+    overflow:hidden;
+}
+.sales-panel-header {
+    padding:20px 22px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+}
+.sales-panel-header h5 {
+    font-size:15px;
+    font-weight:800;
+    margin:0;
+}
+.sales-panel-header p {
+    color:var(--muted);
+    font-size:12px;
+    margin:5px 0 0;
+}
+.sales-toolbar {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+.sales-count {
+    background:#eaf5ed;
+    color:#258653;
+    padding:7px 12px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:750;
+}
+.sales-search-wrap { position:relative; }
+.sales-search-wrap i {
+    position:absolute;
+    left:12px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#9aa59d;
+    font-size:13px;
+}
+.sales-search {
+    width:245px;
+    max-width:100%;
+    padding:10px 12px 10px 34px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:12px;
+    outline:none;
+}
+.sales-search:focus {
+    border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(37,134,83,.09);
+}
+.sales-table {
+    width:100%;
+    border-collapse:collapse;
+    white-space:nowrap;
+}
+.sales-table th {
+    padding:14px 21px;
+    background:#f8faf9;
+    color:#89958e;
+    font-size:10px;
+    font-weight:750;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    border-bottom:1px solid var(--border);
+    text-align:left;
+}
+.sales-table td {
+    padding:16px 21px;
+    font-size:13px;
+    color:#536158;
+    border-bottom:1px solid #f0f3f1;
+    vertical-align:middle;
+}
+.sales-table tbody tr { transition:background .15s; }
+.sales-table tbody tr:hover { background:#fbfdfb; }
+.sales-table tbody tr:last-child td { border-bottom:0; }
+.bill-identity {
+    display:flex;
+    align-items:center;
+    gap:11px;
+}
+.bill-icon {
+    width:35px;
+    height:35px;
+    border-radius:9px;
+    display:grid;
+    place-items:center;
+    background:#eff7f1;
+    color:#258653;
+    font-size:15px;
+}
+.bill-number { font-weight:750; color:#344239; }
+.bill-subtitle {
+    font-size:10px;
+    color:#9aa49d;
+    margin-top:3px;
+}
+.bill-date { font-weight:600; color:#536158; }
+.bill-amount { font-weight:800; color:#26372c; }
+.receipt-link {
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    text-decoration:none;
+    background:#eaf5ed;
+    color:#258653;
+    padding:8px 12px;
+    border-radius:8px;
+    font-size:11px;
+    font-weight:750;
+    transition:.2s;
+}
+.receipt-link:hover {
+    background:#258653;
+    color:white;
+}
+.sales-empty {
+    text-align:center;
+    padding:50px 20px;
+    color:#89958e;
+}
+.sales-empty i {
+    display:block;
+    font-size:35px;
+    color:#258653;
+    margin-bottom:13px;
+}
+.sales-empty strong { color:#344239; font-size:14px; }
+.sales-empty p { font-size:12px; }
+.no-results {
+    display:none;
+    padding:25px;
+    text-align:center;
+    color:#89958e;
+    font-size:13px;
+}
+@media(max-width:767px) {
+    .sales-panel-header { padding:17px; }
+    .sales-summary { padding:17px; }
+    .sales-search { width:100%; }
+    .sales-toolbar { width:100%; }
+    .sales-search-wrap { flex:1; }
+}
+</style>
+{% endblock %}
 
-        h1 {
-            text-align: center;
-            color: #247a43;
-        }
+{% block content %}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 25px;
-        }
+<div class="sales-heading">
+    <p>Monitor completed transactions and access customer receipts.</p>
 
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
-            text-align: center;
-        }
-
-        th {
-            background: #247a43;
-            color: white;
-        }
-
-        .view-btn {
-            background: #247a43;
-            color: white;
-            padding: 8px 12px;
-            text-decoration: none;
-            border-radius: 5px;
-        }
-
-        .back {
-            display: inline-block;
-            margin-top: 25px;
-            background: #333;
-            color: white;
-            padding: 10px 15px;
-            text-decoration: none;
-            border-radius: 5px;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <h1>GreenLeaf Grocers</h1>
-    <h2>Sales History</h2>
-
-    {% if sales %}
-
-    <table>
-        <tr>
-            <th>Bill Number</th>
-            <th>Sale Date</th>
-            <th>Total Amount</th>
-            <th>Action</th>
-        </tr>
-
-        {% for sale in sales %}
-        <tr>
-            <td>{{ sale.id }}</td>
-
-            <td>
-                {{ sale.sale_date.strftime('%d-%m-%Y %I:%M %p') }}
-            </td>
-
-            <td>
-                ₹{{ "%.2f"|format(sale.total_amount) }}
-            </td>
-
-            <td>
-                <a class="view-btn"
-                   href="{{ url_for('main.bill_receipt', sale_id=sale.id) }}">
-                   View Receipt
-                </a>
-            </td>
-        </tr>
-        {% endfor %}
-
-    </table>
-
-    {% else %}
-
-        <p>No sales records available yet.</p>
-
-    {% endif %}
-
-    <a class="back" href="{{ url_for('main.dashboard') }}">
-        Back to Dashboard
+    <a href="{{ url_for('main.billing') }}" class="btn btn-success">
+        <i class="bi bi-plus-lg me-1"></i> Create New Bill
     </a>
+</div>
+
+<!-- SUMMARY CARDS -->
+<div class="row g-3">
+
+    <div class="col-md-4">
+        <div class="sales-summary">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="sales-label">Total Transactions</div>
+                    <div class="sales-value">{{ sales|length }}</div>
+                </div>
+                <div class="sales-icon">
+                    <i class="bi bi-receipt"></i>
+                </div>
+            </div>
+            <div class="sales-caption">All recorded bills</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="sales-summary">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="sales-label">Total Sales Revenue</div>
+                    <div class="sales-value">
+                        ₹{{ "{:,.2f}".format(sales|sum(attribute='total_amount')) }}
+                    </div>
+                </div>
+                <div class="sales-icon">
+                    <i class="bi bi-currency-rupee"></i>
+                </div>
+            </div>
+            <div class="sales-caption">Revenue from completed bills</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="sales-summary">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="sales-label">Latest Bill</div>
+                    <div class="sales-value">
+                        {% if sales %}
+                            #{{ sales[0].id }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="sales-icon">
+                    <i class="bi bi-file-earmark-check"></i>
+                </div>
+            </div>
+            <div class="sales-caption">Most recent transaction</div>
+        </div>
+    </div>
 
 </div>
 
-</body>
-</html>
+<!-- TRANSACTION TABLE -->
+<div class="sales-panel">
+
+    <div class="sales-panel-header">
+        <div>
+            <h5><i class="bi bi-clock-history text-success me-2"></i>All Transactions</h5>
+            <p>Review your complete billing records.</p>
+        </div>
+
+        <div class="sales-toolbar">
+            <span class="sales-count">{{ sales|length }} Bills</span>
+
+            <div class="sales-search-wrap">
+                <i class="bi bi-search"></i>
+                <input type="text" id="salesSearch" class="sales-search"
+                       placeholder="Search bill number or date...">
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="sales-table" id="salesTable">
+            <thead>
+                <tr>
+                    <th>Bill Details</th>
+                    <th>Sale Date & Time</th>
+                    <th>Total Amount</th>
+                    <th>Receipt</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for sale in sales %}
+                <tr>
+                    <td>
+                        <div class="bill-identity">
+                            <div class="bill-icon">
+                                <i class="bi bi-receipt"></i>
+                            </div>
+                            <div>
+                                <div class="bill-number">#{{ sale.id }}</div>
+                                <div class="bill-subtitle">Sales transaction</div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td class="bill-date">
+                        <i class="bi bi-calendar3 me-1 text-muted"></i>
+                        {{ sale.sale_date.strftime('%d %b %Y') }}
+                        <div class="bill-subtitle ms-4">
+                            {{ sale.sale_date.strftime('%I:%M %p') }}
+                        </div>
+                    </td>
+
+                    <td class="bill-amount">
+                        ₹{{ "{:,.2f}".format(sale.total_amount) }}
+                    </td>
+
+                    <td>
+                        <a class="receipt-link"
+                           href="{{ url_for('main.bill_receipt', sale_id=sale.id) }}">
+                            <i class="bi bi-eye"></i>
+                            View Receipt
+                        </a>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="4">
+                        <div class="sales-empty">
+                            <i class="bi bi-receipt"></i>
+                            <strong>No sales records available yet.</strong>
+                            <p class="mb-0 mt-1">
+                                Completed bills will appear here automatically.
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="no-results" id="noResults">
+            <i class="bi bi-search me-1"></i>
+            No transactions match your search.
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const salesSearch = document.getElementById("salesSearch");
+const salesRows = document.querySelectorAll("#salesTable tbody tr");
+const noResults = document.getElementById("noResults");
+
+salesSearch.addEventListener("input", function() {
+    const value = this.value.toLowerCase().trim();
+    let visibleCount = 0;
+
+    salesRows.forEach(row => {
+        const matches = row.innerText.toLowerCase().includes(value);
+        row.style.display = matches ? "" : "none";
+
+        if (matches) visibleCount++;
+    });
+
+    noResults.style.display = visibleCount === 0 ? "block" : "none";
+});
+</script>
+{% endblock %}

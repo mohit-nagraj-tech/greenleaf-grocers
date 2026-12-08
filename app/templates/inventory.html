@@ -1,65 +1,677 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Inventory Management - GreenLeaf Grocers</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>Inventory Management</h1>
+{% block title %}Inventory | GreenLeaf Grocers{% endblock %}
+{% block header_title %}Inventory{% endblock %}
 
-    <hr>
+{% block extra_css %}
+<style>
+    .inventory-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
 
-    <h2>Low Stock Alerts</h2>
+    .inventory-heading h2 {
+        font-size: 23px;
+        font-weight: 800;
+        color: var(--text);
+        margin: 0 0 6px;
+        letter-spacing: -.6px;
+    }
 
-    {% if low_stock_products %}
-        <table border="1" cellpadding="10">
-            <tr>
-                <th>Product</th>
-                <th>Category</th>
-                <th>Available Stock</th>
-                <th>Reorder Level</th>
-            </tr>
+    .inventory-heading p {
+        color: var(--muted);
+        margin: 0;
+        font-size: 13px;
+    }
 
-            {% for product in low_stock_products %}
-            <tr>
-                <td>{{ product.name }}</td>
-                <td>{{ product.category }}</td>
-                <td>{{ product.stock_qty }}</td>
-                <td>{{ product.reorder_level }}</td>
-            </tr>
-            {% endfor %}
+    .manage-btn {
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* SUMMARY CARDS */
+
+    .inv-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 21px;
+        height: 100%;
+        box-shadow: 0 3px 12px rgba(25,55,38,.035);
+        transition: .2s ease;
+    }
+
+    .inv-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(25,55,38,.07);
+    }
+
+    .inv-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .inv-value {
+        font-size: 29px;
+        font-weight: 800;
+        color: var(--text);
+        letter-spacing: -1px;
+        line-height: 1.2;
+    }
+
+    .inv-description {
+        color: #98a39c;
+        font-size: 11px;
+        margin-top: 8px;
+    }
+
+    .inv-icon {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        font-size: 20px;
+    }
+
+    .inv-icon.warning {
+        background: #fff3e5;
+        color: #d38b27;
+    }
+
+    .inv-icon.danger {
+        background: #fdecec;
+        color: #d34b4b;
+    }
+
+    .inv-card.warning-card {
+        border-left: 3px solid #e6a13e;
+    }
+
+    .inv-card.danger-card {
+        border-left: 3px solid #d75a5a;
+    }
+
+    /* PANELS */
+
+    .inv-panel {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        margin-top: 23px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(25,55,38,.035);
+    }
+
+    .inv-panel-header {
+        padding: 20px 22px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .inv-panel-header h5 {
+        font-size: 15px;
+        font-weight: 750;
+        color: var(--text);
+        margin: 0 0 5px;
+    }
+
+    .inv-panel-header small {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .panel-heading-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: inline-grid;
+        place-items: center;
+        margin-right: 8px;
+    }
+
+    .panel-heading-icon.warning {
+        background: #fff3e5;
+        color: #d38b27;
+    }
+
+    .panel-heading-icon.danger {
+        background: #fdecec;
+        color: #d34b4b;
+    }
+
+    .inv-count {
+        display: inline-block;
+        background: var(--primary-light);
+        color: var(--primary);
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .inv-count.warning {
+        background: #fff3e5;
+        color: #ad741d;
+    }
+
+    .inv-count.danger {
+        background: #fdecec;
+        color: #c33e3e;
+    }
+
+    /* SEARCH */
+
+    .inv-search {
+        width: 220px;
+        max-width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 9px 12px;
+        font-size: 12px;
+        outline: none;
+        color: var(--text);
+        background: #fff;
+    }
+
+    .inv-search:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    /* TABLES */
+
+    .inv-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+    .inv-table th {
+        background: #f8faf9;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+    }
+
+    .inv-table td {
+        padding: 15px 20px;
+        font-size: 12px;
+        color: #526057;
+        border-bottom: 1px solid #f0f3f1;
+        vertical-align: middle;
+    }
+
+    .inv-table tbody tr {
+        transition: background .15s ease;
+    }
+
+    .inv-table tbody tr:hover {
+        background: #fafcfb;
+    }
+
+    .inv-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .inv-product {
+        font-weight: 700;
+        color: var(--text) !important;
+    }
+
+    .category-text {
+        color: #7d8981;
+    }
+
+    /* STOCK INDICATORS */
+
+    .stock-number {
+        font-weight: 750;
+        color: var(--text);
+        font-size: 13px;
+    }
+
+    .stock-number.out {
+        color: #c33e3e;
+    }
+
+    .stock-track {
+        height: 5px;
+        width: 85px;
+        background: #edf1ee;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-top: 6px;
+    }
+
+    .stock-fill {
+        height: 100%;
+        border-radius: 20px;
+        background: #e4a33e;
+    }
+
+    .stock-fill.out {
+        background: #d75a5a;
+    }
+
+    /* STATUS BADGES */
+
+    .inv-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 750;
+    }
+
+    .status-low {
+        background: #fff3df;
+        color: #a56a12;
+    }
+
+    .status-expiry {
+        background: #fdecec;
+        color: #c33e3e;
+    }
+
+    .status-good {
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+
+    .expiry-date {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fff4f1;
+        color: #bb5550;
+        padding: 6px 9px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    /* EMPTY STATE */
+
+    .inv-empty {
+        padding: 38px 20px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .inv-empty i {
+        font-size: 30px;
+        display: block;
+        margin-bottom: 10px;
+        color: var(--primary);
+    }
+
+    .inv-empty strong {
+        display: block;
+        color: #435249;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    @media(max-width: 768px) {
+        .inv-panel-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .inv-panel-controls {
+            width: 100%;
+        }
+
+        .inv-search {
+            width: 100%;
+        }
+    }
+
+    @media(max-width: 600px) {
+        .inventory-heading h2 {
+            font-size: 20px;
+        }
+
+        .inv-card {
+            padding: 17px;
+        }
+
+        .inv-value {
+            font-size: 25px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- PAGE HEADING -->
+
+<div class="inventory-heading">
+    <div>
+        <h2>Inventory Overview</h2>
+        <p>Monitor stock levels and track products approaching expiry.</p>
+    </div>
+
+    <a href="{{ url_for('main.products') }}"
+       class="btn btn-success manage-btn">
+        <i class="bi bi-box-seam me-1"></i>
+        Manage Products
+    </a>
+</div>
+
+
+<!-- SUMMARY CARDS -->
+
+<div class="row g-3">
+
+    <div class="col-md-6">
+        <div class="inv-card warning-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="inv-label">Low Stock Products</div>
+                    <div class="inv-value">{{ low_stock_products|length }}</div>
+                    <div class="inv-description">
+                        Products requiring restocking
+                    </div>
+                </div>
+
+                <div class="inv-icon warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="inv-card danger-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="inv-label">Expiring Soon</div>
+                    <div class="inv-value">{{ expiring_products|length }}</div>
+                    <div class="inv-description">
+                        Products expiring within 30 days
+                    </div>
+                </div>
+
+                <div class="inv-icon danger">
+                    <i class="bi bi-calendar2-week"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- LOW STOCK ALERTS -->
+
+<div class="inv-panel">
+
+    <div class="inv-panel-header">
+
+        <div>
+            <h5>
+                <span class="panel-heading-icon warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </span>
+                Low Stock Alerts
+            </h5>
+            <small>Products that have reached their reorder level</small>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap inv-panel-controls">
+            <span class="inv-count warning">
+                {{ low_stock_products|length }} Products
+            </span>
+
+            <input
+                class="inv-search"
+                type="text"
+                placeholder="Search products..."
+                oninput="filterInventoryTable(this, 'lowStockTable')"
+            >
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="inv-table" id="lowStockTable">
+
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Available Stock</th>
+                    <th>Reorder Level</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in low_stock_products %}
+
+                <tr>
+
+                    <td class="inv-product">
+                        {{ product.name }}
+                    </td>
+
+                    <td class="category-text">
+                        {{ product.category or 'Uncategorized' }}
+                    </td>
+
+                    <td>
+                        <div class="stock-number {% if product.stock_qty <= 0 %}out{% endif %}">
+                            {{ product.stock_qty }}
+                        </div>
+
+                        {% if product.stock_qty <= 0 %}
+                            <div class="stock-track">
+                                <div class="stock-fill out" style="width:0%"></div>
+                            </div>
+                        {% else %}
+                            {% set stock_percent = ((product.stock_qty / product.reorder_level * 100) if product.reorder_level else 0) %}
+                            <div class="stock-track">
+                                <div class="stock-fill"
+                                     style="width:{{ [stock_percent, 100]|min }}%">
+                                </div>
+                            </div>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ product.reorder_level }}
+                    </td>
+
+                    <td>
+                        {% if product.stock_qty <= 0 %}
+                            <span class="inv-status status-expiry">
+                                <i class="bi bi-x-circle"></i>
+                                Out of Stock
+                            </span>
+                        {% else %}
+                            <span class="inv-status status-low">
+                                <i class="bi bi-exclamation-circle"></i>
+                                Low Stock
+                            </span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">
+                        <div class="inv-empty">
+                            <i class="bi bi-check-circle"></i>
+                            <strong>All stock levels look good!</strong>
+                            No low-stock products found.
+                        </div>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
         </table>
-    {% else %}
-        <p>No low-stock products found.</p>
-    {% endif %}
 
-    <hr>
+    </div>
 
-    <h2>Products Expiring Within 30 Days</h2>
+</div>
 
-    {% if expiring_products %}
-        <table border="1" cellpadding="10">
-            <tr>
-                <th>Product</th>
-                <th>Expiry Date</th>
-                <th>Available Stock</th>
-            </tr>
 
-            {% for product in expiring_products %}
-            <tr>
-                <td>{{ product.name }}</td>
-                <td>{{ product.expiry_date }}</td>
-                <td>{{ product.stock_qty }}</td>
-            </tr>
-            {% endfor %}
+<!-- EXPIRY ALERTS -->
+
+<div class="inv-panel">
+
+    <div class="inv-panel-header">
+
+        <div>
+            <h5>
+                <span class="panel-heading-icon danger">
+                    <i class="bi bi-clock-history"></i>
+                </span>
+                Expiry Alerts
+            </h5>
+            <small>Products approaching their expiry date</small>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap inv-panel-controls">
+            <span class="inv-count danger">
+                {{ expiring_products|length }} Products
+            </span>
+
+            <input
+                class="inv-search"
+                type="text"
+                placeholder="Search products..."
+                oninput="filterInventoryTable(this, 'expiryTable')"
+            >
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="inv-table" id="expiryTable">
+
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Available Stock</th>
+                    <th>Expiry Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in expiring_products %}
+
+                <tr>
+
+                    <td class="inv-product">
+                        {{ product.name }}
+                    </td>
+
+                    <td class="category-text">
+                        {{ product.category or 'Uncategorized' }}
+                    </td>
+
+                    <td>
+                        <span class="stock-number">
+                            {{ product.stock_qty }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if product.expiry_date %}
+                            <span class="expiry-date">
+                                <i class="bi bi-calendar-event"></i>
+                                {{ product.expiry_date.strftime('%d %b %Y') }}
+                            </span>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="inv-status status-expiry">
+                            <i class="bi bi-clock"></i>
+                            Expiring Soon
+                        </span>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">
+                        <div class="inv-empty">
+                            <i class="bi bi-shield-check"></i>
+                            <strong>No expiry alerts</strong>
+                            No products are expiring within 30 days.
+                        </div>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
         </table>
-    {% else %}
-        <p>No products expiring within 30 days.</p>
-    {% endif %}
 
-    <br>
-    <a href="{{ url_for('main.dashboard') }}">Back to Dashboard</a>
+    </div>
 
-</body>
-</html>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+function filterInventoryTable(input, tableId) {
+
+    const value = input.value.toLowerCase();
+
+    document.querySelectorAll('#' + tableId + ' tbody tr').forEach(row => {
+
+        row.style.display = row.innerText.toLowerCase().includes(value)
+            ? ''
+            : 'none';
+
+    });
+}
+</script>
+{% endblock %}

@@ -1,28 +1,411 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>GreenLeaf Grocers - Login</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | GreenLeaf Grocers</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            background: #f3f7f4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 1000px;
+            min-height: 570px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(30, 75, 45, 0.09);
+        }
+
+        /* LEFT PANEL */
+
+        .login-brand-panel {
+            background: linear-gradient(145deg, #17643c, #258653);
+            padding: 55px 45px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .brand-logo i {
+            font-size: 30px;
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-content h1 {
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 18px;
+        }
+
+        .brand-content p {
+            font-size: 14px;
+            line-height: 1.9;
+            color: rgba(255,255,255,.82);
+            max-width: 350px;
+        }
+
+        .brand-features {
+            margin-top: 30px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 17px;
+            font-size: 13px;
+            color: rgba(255,255,255,.94);
+        }
+
+        .feature-item i {
+            font-size: 17px;
+        }
+
+        .brand-footer {
+            font-size: 11px;
+            color: rgba(255,255,255,.7);
+        }
+
+        .circle-decoration {
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            right: -100px;
+            bottom: -100px;
+        }
+
+        .circle-decoration.second {
+            width: 190px;
+            height: 190px;
+            right: -55px;
+            bottom: -55px;
+        }
+
+        /* RIGHT PANEL */
+
+        .login-form-panel {
+            padding: 65px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .welcome-label {
+            color: #258653;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .login-heading {
+            font-size: 29px;
+            font-weight: 800;
+            color: #24342a;
+            margin-bottom: 9px;
+        }
+
+        .login-description {
+            color: #89958e;
+            font-size: 13px;
+            margin-bottom: 35px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 650;
+            color: #45534a;
+            margin-bottom: 8px;
+        }
+
+        .input-group {
+            margin-bottom: 22px;
+        }
+
+        .input-group-text {
+            background: #f8faf8;
+            border: 1px solid #e5ece7;
+            color: #89958e;
+            padding: 12px 14px;
+        }
+
+        .form-control {
+            background: #f8faf8;
+            border: 1px solid #e5ece7;
+            padding: 12px 13px;
+            font-size: 13px;
+            color: #24342a;
+        }
+
+        .form-control:focus {
+            background: white;
+            border-color: #258653;
+            box-shadow: 0 0 0 3px rgba(37,134,83,.10);
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #258653;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 8px;
+            transition: .2s;
+        }
+
+        .login-button:hover {
+            background: #17643c;
+            transform: translateY(-1px);
+        }
+
+        .login-note {
+            text-align: center;
+            margin-top: 30px;
+            color: #9aa49e;
+            font-size: 11px;
+        }
+
+        .alert {
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        @media(max-width: 768px) {
+            .login-wrapper {
+                max-width: 470px;
+                grid-template-columns: 1fr;
+            }
+
+            .login-brand-panel {
+                padding: 30px;
+                min-height: 210px;
+            }
+
+            .brand-content h1 {
+                font-size: 25px;
+                margin-top: 35px;
+            }
+
+            .brand-content p,
+            .brand-features,
+            .brand-footer,
+            .circle-decoration {
+                display: none;
+            }
+
+            .login-form-panel {
+                padding: 40px 30px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>GreenLeaf Grocers</h1>
-    <h2>Login</h2>
+<div class="login-wrapper">
 
-    <form method="POST">
+    <!-- LEFT BRAND PANEL -->
+    <div class="login-brand-panel">
 
-        <label>Username:</label>
-        <input type="text" name="username" required>
+        <div class="brand-logo">
+            <i class="bi bi-leaf-fill"></i>
+            <span>GreenLeaf Grocers</span>
+        </div>
 
-        <br><br>
+        <div class="brand-content">
 
-        <label>Password:</label>
-        <input type="password" name="password" required>
+            <h1>Manage Your Store Smarter.</h1>
 
-        <br><br>
+            <p>
+                Welcome to your complete grocery management platform.
+                Manage products, track inventory and monitor sales
+                from one simple dashboard.
+            </p>
 
-        <button type="submit">Login</button>
+            <div class="brand-features">
 
-    </form>
+                <div class="feature-item">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Inventory Management
+                </div>
+
+                <div class="feature-item">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Sales & Billing Management
+                </div>
+
+                <div class="feature-item">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Business Analytics
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="brand-footer">
+            © 2026 GreenLeaf Grocers. All rights reserved.
+        </div>
+
+        <div class="circle-decoration"></div>
+        <div class="circle-decoration second"></div>
+
+    </div>
+
+    <!-- RIGHT LOGIN PANEL -->
+    <div class="login-form-panel">
+
+        <div class="welcome-label">Welcome Back</div>
+
+        <h2 class="login-heading">Sign in to your account</h2>
+
+        <p class="login-description">
+            Enter your credentials to access your dashboard.
+        </p>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-person"></i>
+                    </span>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="username"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-lock"></i>
+                    </span>
+
+                    <input
+                        type="password"
+                        class="form-control"
+                        name="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        class="input-group-text"
+                        type="button"
+                        id="togglePassword"
+                        aria-label="Show password"
+                    >
+                        <i class="bi bi-eye" id="eyeIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="login-button">
+                Sign In
+                <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+
+        </form>
+
+        <div class="login-note">
+            <i class="bi bi-shield-lock me-1"></i>
+            Secure access to GreenLeaf Grocers
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const togglePassword = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password");
+    const eyeIcon = document.getElementById("eyeIcon");
+
+    togglePassword.addEventListener("click", function () {
+        const isPassword = passwordInput.type === "password";
+
+        passwordInput.type = isPassword ? "text" : "password";
+        eyeIcon.className = isPassword ? "bi bi-eye-slash" : "bi bi-eye";
+        togglePassword.setAttribute(
+            "aria-label",
+            isPassword ? "Hide password" : "Show password"
+        );
+    });
+</script>
 
 </body>
 </html>

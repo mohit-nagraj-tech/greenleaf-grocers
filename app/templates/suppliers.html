@@ -1,71 +1,711 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>GreenLeaf Grocers - Suppliers</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>Supplier Management</h1>
+{% block title %}Suppliers | GreenLeaf Grocers{% endblock %}
+{% block header_title %}Supplier Management{% endblock %}
 
-    <p>Manage your grocery suppliers and their contact details.</p>
+{% block extra_css %}
+<style>
+    /* PAGE HEADER */
 
-    <hr>
+    .supplier-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
 
-    <h2>All Suppliers</h2>
+    .supplier-heading p {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0;
+    }
 
-    <a href="{{ url_for('main.add_supplier') }}">Add New Supplier</a>
+    .add-supplier-btn {
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 12px;
+        font-weight: 650;
+    }
 
-    <br><br>
+    /* SUMMARY CARDS */
 
-    {% if suppliers %}
+    .supplier-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
 
-    <table border="1" cellpadding="10">
+    .supplier-stat {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 21px;
+        box-shadow: 0 3px 12px rgba(25,55,38,.035);
+        transition: .2s ease;
+    }
 
-        <tr>
-            <th>ID</th>
-            <th>Supplier Name</th>
-            <th>Phone Number</th>
-            <th>Email Address</th>
-            <th>Action</th>
-        </tr>
+    .supplier-stat:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(25,55,38,.07);
+    }
 
-        {% for supplier in suppliers %}
+    .supplier-stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 17px;
+    }
 
-        <tr>
-            <td>{{ supplier.id }}</td>
-            <td>{{ supplier.name }}</td>
-            <td>{{ supplier.phone or "N/A" }}</td>
-            <td>{{ supplier.email or "N/A" }}</td>
-            <td>
-    <td>
-    <a href="{{ url_for('main.edit_supplier', supplier_id=supplier.id) }}">
-        Edit
+    .supplier-stat small {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .supplier-stat h3 {
+        font-size: 27px;
+        font-weight: 800;
+        color: var(--text);
+        margin: 7px 0 0;
+        letter-spacing: -.8px;
+    }
+
+    .supplier-stat-description {
+        color: #98a39c;
+        font-size: 11px;
+        margin-top: 6px;
+    }
+
+    .supplier-stat-icon {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        background: var(--primary-light);
+        color: var(--primary);
+        border-radius: 11px;
+        font-size: 19px;
+    }
+
+    .supplier-stat-icon.blue {
+        background: #eaf2ff;
+        color: #5686ce;
+    }
+
+    .supplier-stat-icon.purple {
+        background: #f1edff;
+        color: #8669c7;
+    }
+
+    /* MAIN PANEL */
+
+    .supplier-panel {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(25,55,38,.035);
+    }
+
+    .supplier-panel-head {
+        padding: 20px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .supplier-panel-head h3 {
+        font-size: 15px;
+        font-weight: 750;
+        margin: 0 0 5px;
+        color: var(--text);
+    }
+
+    .supplier-panel-head small {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .supplier-count {
+        background: var(--primary-light);
+        color: var(--primary);
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    /* SEARCH */
+
+    .supplier-search-wrap {
+        position: relative;
+    }
+
+    .supplier-search-wrap i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #98a39c;
+        font-size: 13px;
+    }
+
+    .supplier-search {
+        width: 235px;
+        max-width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 9px 12px 9px 34px;
+        font-size: 12px;
+        outline: none;
+        background: #fff;
+        color: var(--text);
+    }
+
+    .supplier-search:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    /* TABLE */
+
+    .supplier-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+
+    .supplier-table th {
+        background: #f8faf9;
+        color: var(--muted);
+        text-transform: uppercase;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        padding: 14px 20px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .supplier-table td {
+        padding: 15px 20px;
+        border-bottom: 1px solid #edf1ee;
+        font-size: 12px;
+        color: #526057;
+        vertical-align: middle;
+    }
+
+    .supplier-table tbody tr {
+        transition: background .15s ease;
+    }
+
+    .supplier-table tbody tr:hover {
+        background: #fafcfb;
+    }
+
+    .supplier-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    /* SUPPLIER IDENTITY */
+
+    .supplier-identity {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .supplier-avatar {
+        width: 39px;
+        height: 39px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--primary-light);
+        color: var(--primary);
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .supplier-name {
+        font-weight: 700;
+        color: var(--text);
+        font-size: 12px;
+    }
+
+    .supplier-subtitle {
+        color: #98a39c;
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    /* CONTACT DETAILS */
+
+    .contact-detail {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #526057;
+    }
+
+    .contact-detail i {
+        color: #91a198;
+        font-size: 14px;
+    }
+
+    .contact-missing {
+        color: #a3ada6;
+        font-size: 11px;
+        font-style: italic;
+    }
+
+    /* ACTION BUTTONS */
+
+    .supplier-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: #647269;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .action-btn:hover {
+        background: var(--primary-light);
+        border-color: #d5e9dc;
+        color: var(--primary);
+    }
+
+    .delete-btn {
+        border-color: #f1dddd;
+        color: #cf5252;
+    }
+
+    .delete-btn:hover {
+        background: #fff0f0;
+        border-color: #f1cccc;
+        color: #c33;
+    }
+
+    .action-btn i {
+        font-size: 14px;
+    }
+
+    /* EMPTY STATE */
+
+    .empty-state {
+        text-align: center;
+        padding: 45px 15px;
+        color: var(--muted);
+    }
+
+    .empty-state-icon {
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 13px;
+        border-radius: 15px;
+        background: var(--primary-light);
+        color: var(--primary);
+        display: grid;
+        place-items: center;
+        font-size: 25px;
+    }
+
+    .empty-state strong {
+        display: block;
+        font-size: 14px;
+        color: var(--text);
+        margin-bottom: 6px;
+    }
+
+    .empty-state p {
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .no-search-results {
+        display: none;
+        text-align: center;
+        padding: 28px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    @media(max-width: 850px) {
+        .supplier-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media(max-width: 600px) {
+        .supplier-stats {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .supplier-stat {
+            padding: 17px;
+        }
+
+        .supplier-panel-head {
+            padding: 16px;
+        }
+
+        .supplier-panel-controls {
+            width: 100%;
+        }
+
+        .supplier-search-wrap,
+        .supplier-search {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- PAGE INTRODUCTION -->
+
+<div class="supplier-heading">
+
+    <div>
+        <p>Manage supplier information, contact details and business relationships.</p>
+    </div>
+
+    <a href="{{ url_for('main.add_supplier') }}"
+       class="btn btn-success add-supplier-btn">
+        <i class="bi bi-plus-lg me-1"></i>
+        Add Supplier
     </a>
 
-    <form method="POST"
-          action="{{ url_for('main.delete_supplier', supplier_id=supplier.id) }}"
-          onsubmit="return confirm('Are you sure you want to delete this supplier?');">
+</div>
 
-        <button type="submit">Delete</button>
 
-    </form>
-</td>
-        </tr>
+<!-- SUMMARY CARDS -->
 
-        {% endfor %}
+<div class="supplier-stats">
 
-    </table>
+    <div class="supplier-stat">
 
-    {% else %}
+        <div class="supplier-stat-top">
+            <small>Total Suppliers</small>
 
-    <p>No suppliers added yet.</p>
+            <div class="supplier-stat-icon">
+                <i class="bi bi-truck"></i>
+            </div>
+        </div>
 
-    {% endif %}
+        <h3>{{ suppliers|length }}</h3>
 
-    <br>
+        <div class="supplier-stat-description">
+            Registered business suppliers
+        </div>
 
-    <a href="{{ url_for('main.dashboard') }}">Back to Dashboard</a>
+    </div>
 
-</body>
-</html>
+
+    <div class="supplier-stat">
+
+        <div class="supplier-stat-top">
+            <small>Phone Contacts</small>
+
+            <div class="supplier-stat-icon blue">
+                <i class="bi bi-telephone"></i>
+            </div>
+        </div>
+
+        <h3>{{ suppliers|selectattr('phone')|list|length }}</h3>
+
+        <div class="supplier-stat-description">
+            Suppliers with phone numbers
+        </div>
+
+    </div>
+
+
+    <div class="supplier-stat">
+
+        <div class="supplier-stat-top">
+            <small>Email Contacts</small>
+
+            <div class="supplier-stat-icon purple">
+                <i class="bi bi-envelope"></i>
+            </div>
+        </div>
+
+        <h3>{{ suppliers|selectattr('email')|list|length }}</h3>
+
+        <div class="supplier-stat-description">
+            Suppliers with email addresses
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SUPPLIER DIRECTORY -->
+
+<div class="supplier-panel">
+
+    <div class="supplier-panel-head">
+
+        <div>
+            <h3>Supplier Directory</h3>
+            <small>View and manage all your registered suppliers</small>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 flex-wrap supplier-panel-controls">
+
+            <span class="supplier-count">
+                {{ suppliers|length }} Suppliers
+            </span>
+
+            <div class="supplier-search-wrap">
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="text"
+                    id="supplierSearch"
+                    class="supplier-search"
+                    placeholder="Search suppliers..."
+                    autocomplete="off"
+                >
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table class="supplier-table">
+
+            <thead>
+                <tr>
+                    <th>Supplier</th>
+                    <th>Phone Number</th>
+                    <th>Email Address</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+
+            <tbody id="supplierTable">
+
+                {% for supplier in suppliers %}
+
+                <tr>
+
+                    <!-- SUPPLIER NAME -->
+
+                    <td>
+
+                        <div class="supplier-identity">
+
+                            <div class="supplier-avatar">
+                                {{ supplier.name[:1]|upper }}
+                            </div>
+
+                            <div>
+                                <div class="supplier-name">
+                                    {{ supplier.name }}
+                                </div>
+
+                                <div class="supplier-subtitle">
+                                    Supplier #{{ supplier.id }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- PHONE -->
+
+                    <td>
+
+                        {% if supplier.phone %}
+
+                            <div class="contact-detail">
+                                <i class="bi bi-telephone"></i>
+                                {{ supplier.phone }}
+                            </div>
+
+                        {% else %}
+
+                            <span class="contact-missing">
+                                Not provided
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- EMAIL -->
+
+                    <td>
+
+                        {% if supplier.email %}
+
+                            <div class="contact-detail">
+                                <i class="bi bi-envelope"></i>
+                                {{ supplier.email }}
+                            </div>
+
+                        {% else %}
+
+                            <span class="contact-missing">
+                                Not provided
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- ACTIONS -->
+
+                    <td>
+
+                        <div class="supplier-actions">
+
+                            <a
+                                href="{{ url_for('main.edit_supplier', supplier_id=supplier.id) }}"
+                                class="action-btn"
+                                title="Edit Supplier"
+                                aria-label="Edit supplier"
+                            >
+                                <i class="bi bi-pencil"></i>
+                            </a>
+
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('main.delete_supplier', supplier_id=supplier.id) }}"
+                                onsubmit="return confirm('Are you sure you want to delete this supplier?');"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="action-btn delete-btn"
+                                    title="Delete Supplier"
+                                    aria-label="Delete supplier"
+                                >
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">
+
+                        <div class="empty-state">
+
+                            <div class="empty-state-icon">
+                                <i class="bi bi-truck"></i>
+                            </div>
+
+                            <strong>No suppliers added yet</strong>
+
+                            <p>
+                                Add your first supplier to get started.
+                            </p>
+
+                        </div>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <div class="no-search-results" id="noSearchResults">
+            <i class="bi bi-search me-1"></i>
+            No matching suppliers found.
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("supplierSearch");
+    const tableBody = document.getElementById("supplierTable");
+    const noResults = document.getElementById("noSearchResults");
+
+    if (!searchInput || !tableBody) return;
+
+    searchInput.addEventListener("input", function () {
+
+        const search = this.value.trim().toLowerCase();
+
+        const rows = tableBody.querySelectorAll("tr");
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const matches = row.innerText.toLowerCase().includes(search);
+
+            row.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        noResults.style.display =
+            search.length > 0 && visibleCount === 0 ? "block" : "none";
+
+    });
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,453 @@
+
+{% extends "base.html" %}
+
+{% block title %}Invoice #{{ sale.id }} - GreenLeaf Grocers{% endblock %}
+{% block header_title %}Invoice Details{% endblock %}
+
+{% block extra_css %}
+<style>
+.receipt-page {
+    max-width:900px;
+    margin:0 auto;
+}
+.receipt-toolbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+    gap:12px;
+}
+.receipt-toolbar h2 {
+    font-size:23px;
+    font-weight:800;
+    color:var(--text);
+    margin:0 0 5px;
+}
+.receipt-card {
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:38px;
+}
+.receipt-brand {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:20px;
+    padding-bottom:27px;
+    border-bottom:1px solid var(--border);
+}
+.brand-left {
+    display:flex;
+    align-items:center;
+    gap:13px;
+}
+.brand-icon {
+    width:49px;
+    height:49px;
+    border-radius:12px;
+    background:var(--primary-light);
+    color:var(--primary);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:25px;
+}
+.brand-name {
+    font-size:21px;
+    font-weight:800;
+    color:var(--text);
+}
+.brand-subtitle {
+    font-size:10px;
+    letter-spacing:1px;
+    color:var(--muted);
+    font-weight:700;
+}
+.invoice-label {
+    text-align:right;
+}
+.invoice-label h3 {
+    font-size:25px;
+    font-weight:850;
+    color:var(--primary);
+    margin:0 0 5px;
+}
+.invoice-label span {
+    font-size:11px;
+    color:var(--muted);
+}
+.receipt-details {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:23px;
+    padding:28px 0;
+}
+.detail-label {
+    color:var(--muted);
+    font-size:10px;
+    font-weight:750;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    margin-bottom:7px;
+}
+.detail-value {
+    color:var(--text);
+    font-size:14px;
+    font-weight:650;
+}
+.payment-status {
+    display:inline-block;
+    color:var(--primary);
+    background:var(--primary-light);
+    padding:6px 11px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:750;
+}
+.receipt-table {
+    width:100%;
+    border-collapse:collapse;
+    margin-top:5px;
+}
+.receipt-table th {
+    background:#f6f8f7;
+    color:var(--muted);
+    font-size:10px;
+    font-weight:750;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    padding:15px 12px;
+    text-align:left;
+    border-bottom:1px solid var(--border);
+}
+.receipt-table td {
+    padding:16px 12px;
+    font-size:13px;
+    color:#45534a;
+    border-bottom:1px solid #edf1ee;
+}
+.receipt-table th:nth-child(2),
+.receipt-table td:nth-child(2) {
+    text-align:center;
+}
+.receipt-table th:nth-child(3),
+.receipt-table td:nth-child(3),
+.receipt-table th:last-child,
+.receipt-table td:last-child {
+    text-align:right;
+}
+.product-name {
+    color:var(--text);
+    font-weight:700;
+}
+.total-section {
+    display:flex;
+    justify-content:flex-end;
+    margin-top:25px;
+}
+.total-box {
+    width:300px;
+    background:#f6f9f7;
+    border:1px solid #e8f0ea;
+    border-radius:10px;
+    padding:19px;
+}
+.total-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+}
+.total-label {
+    font-size:13px;
+    font-weight:700;
+    color:#45534a;
+}
+.total-amount {
+    font-size:23px;
+    font-weight:850;
+    color:var(--primary);
+}
+.thank-you {
+    text-align:center;
+    border-top:1px dashed #dce5df;
+    margin-top:32px;
+    padding-top:25px;
+}
+.thank-you h4 {
+    font-size:17px;
+    font-weight:800;
+    color:var(--primary);
+    margin-bottom:7px;
+}
+.thank-you p {
+    font-size:12px;
+    color:var(--muted);
+    margin:0;
+}
+.receipt-actions {
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-top:23px;
+    flex-wrap:wrap;
+}
+.btn-print {
+    background:var(--primary);
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:11px 20px;
+    font-size:13px;
+    font-weight:650;
+}
+.btn-print:hover {
+    background:var(--primary-dark);
+    color:white;
+}
+.btn-secondary-custom {
+    background:white;
+    color:#56645b;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:11px 20px;
+    font-size:13px;
+    font-weight:650;
+    text-decoration:none;
+}
+.btn-secondary-custom:hover {
+    background:#f6f8f7;
+    color:var(--text);
+}
+@media(max-width:600px) {
+    .receipt-card {
+        padding:20px 14px;
+    }
+    .receipt-brand {
+        flex-direction:column;
+    }
+    .invoice-label {
+        text-align:left;
+    }
+    .receipt-details {
+        grid-template-columns:1fr;
+        gap:17px;
+    }
+    .receipt-table th,
+    .receipt-table td {
+        padding:11px 6px;
+        font-size:11px;
+    }
+    .total-box {
+        width:100%;
+    }
+}
+@media print {
+    @page {
+        size:A4;
+        margin:15mm;
+    }
+    body {
+        background:white !important;
+    }
+    .sidebar,
+    .topbar,
+    .receipt-toolbar,
+    .receipt-actions,
+    .alert {
+        display:none !important;
+    }
+    .app-main {
+        margin:0 !important;
+    }
+    .page-content {
+        padding:0 !important;
+    }
+    .receipt-page {
+        max-width:100%;
+    }
+    .receipt-card {
+        border:none;
+        box-shadow:none;
+        padding:0;
+    }
+    .receipt-table th,
+    .payment-status,
+    .total-box,
+    .brand-icon {
+        -webkit-print-color-adjust:exact;
+        print-color-adjust:exact;
+    }
+    .receipt-table tr {
+        break-inside:avoid;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="receipt-page">
+
+    <div class="receipt-toolbar">
+        <div>
+            <h2>Sales Receipt</h2>
+            <p class="text-muted mb-0 mt-1">
+                Invoice generated successfully.
+            </p>
+        </div>
+        <span class="payment-status">
+            <i class="bi bi-check-circle-fill me-1"></i> Completed
+        </span>
+    </div>
+
+    <div class="receipt-card">
+
+        <!-- INVOICE HEADER -->
+        <div class="receipt-brand">
+
+            <div class="brand-left">
+                <div class="brand-icon">
+                    <i class="bi bi-leaf-fill"></i>
+                </div>
+
+                <div>
+                    <div class="brand-name">GreenLeaf Grocers</div>
+                    <div class="brand-subtitle">
+                        FRESHNESS YOU CAN TRUST
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoice-label">
+                <h3>INVOICE</h3>
+                <span>Official Sales Receipt</span>
+            </div>
+
+        </div>
+
+        <!-- INVOICE DETAILS -->
+        <div class="receipt-details">
+
+            <div>
+                <div class="detail-label">Invoice Number</div>
+                <div class="detail-value">#{{ sale.id }}</div>
+            </div>
+
+            <div>
+                <div class="detail-label">Transaction Date</div>
+                <div class="detail-value">
+                    {{ sale.sale_date.strftime('%d %B %Y, %I:%M %p') }}
+                </div>
+            </div>
+
+            <div>
+                <div class="detail-label">Payment Status</div>
+                <div>
+                    <span class="payment-status">Completed</span>
+                </div>
+            </div>
+
+            <div>
+                <div class="detail-label">Store Name</div>
+                <div class="detail-value">GreenLeaf Grocers</div>
+            </div>
+
+        </div>
+
+        <!-- PRODUCT TABLE -->
+        <div class="table-responsive">
+
+            <table class="receipt-table">
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for product, item in receipt_items %}
+                    <tr>
+                        <td class="product-name">
+                            {{ product.name if product else 'Deleted Product' }}
+                        </td>
+
+                        <td>{{ item.quantity }}</td>
+
+                        <td>
+                            ₹{{ "%.2f"|format(item.price) }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                ₹{{ "%.2f"|format(item.price * item.quantity) }}
+                            </strong>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- GRAND TOTAL -->
+        <div class="total-section">
+            <div class="total-box">
+
+                <div class="total-row">
+                    <span class="total-label">Grand Total</span>
+
+                    <span class="total-amount">
+                        ₹{{ "%.2f"|format(sale.total_amount) }}
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="thank-you">
+            <h4>
+                <i class="bi bi-heart-fill me-1"></i>
+                Thank You for Shopping!
+            </h4>
+
+            <p>
+                We appreciate your business. Visit us again!
+            </p>
+        </div>
+
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="receipt-actions">
+
+        <button class="btn-print" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i>
+            Print Invoice
+        </button>
+
+        <a href="{{ url_for('main.billing') }}"
+           class="btn-secondary-custom">
+            <i class="bi bi-plus-circle me-1"></i>
+            New Bill
+        </a>
+
+        <a href="{{ url_for('main.sales_history') }}"
+           class="btn-secondary-custom">
+            <i class="bi bi-clock-history me-1"></i>
+            Sales History
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

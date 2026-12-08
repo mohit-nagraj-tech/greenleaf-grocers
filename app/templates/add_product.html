@@ -1,45 +1,226 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Add Product - GreenLeaf Grocers</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>Add New Product</h1>
+{% block title %}Add Product - GreenLeaf Grocers{% endblock %}
+{% block header_title %}Add New Product{% endblock %}
 
-    <form method="POST">
+{% block extra_css %}
+<style>
+    .form-page {
+        max-width: 1050px;
+        margin: 0 auto;
+    }
 
-        <label>Product Name:</label>
-        <input type="text" name="name" required>
-        <br><br>
+    .page-heading {
+        margin-bottom: 24px;
+    }
 
-        <label>Category:</label>
-        <input type="text" name="category" required>
-        <br><br>
+    .page-heading h2 {
+        font-size: 23px;
+        font-weight: 750;
+        margin-bottom: 6px;
+        color: #202b25;
+    }
 
-        <label>Unit Price:</label>
-        <input type="number" name="unit_price" step="0.01" min="0.01" required>
-        <br><br>
+    .page-heading p {
+        color: #89958e;
+        font-size: 14px;
+        margin: 0;
+    }
 
-        <label>Stock Quantity:</label>
-        <input type="number" name="stock_qty" min="0" required>
-        <br><br>
+    .form-card {
+        background: #fff;
+        border: 1px solid #e9eeeb;
+        border-radius: 14px;
+        padding: 30px;
+        box-shadow: 0 3px 12px rgba(25, 60, 40, 0.035);
+    }
 
-        <label>Reorder Level:</label>
-        <input type="number" name="reorder_level" min="0" value="5" required>
-        <br><br>
+    .section-heading {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+        color: #202b25;
+    }
 
-        <label>Expiry Date:</label>
-        <input type="date" name="expiry_date">
-        <br><br>
+    .section-description {
+        font-size: 13px;
+        color: #89958e;
+        margin-bottom: 25px;
+    }
 
-        <button type="submit">Add Product</button>
+    .form-label {
+        font-size: 13px;
+        font-weight: 650;
+        color: #45534a;
+        margin-bottom: 8px;
+    }
 
-    </form>
+    .form-control {
+        min-height: 44px;
+        border: 1px solid #e3eae5;
+        border-radius: 8px;
+        font-size: 14px;
+        padding: 10px 13px;
+    }
 
-    <br>
-    <a href="{{ url_for('main.products') }}">Back to Products</a>
+    .form-control:focus {
+        border-color: #258653;
+        box-shadow: 0 0 0 3px rgba(37, 134, 83, 0.10);
+    }
 
-</body>
-</html>
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        border-top: 1px solid #edf1ee;
+        margin-top: 28px;
+        padding-top: 22px;
+    }
+
+    .btn-save {
+        background: #258653;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 22px;
+        font-size: 14px;
+        font-weight: 650;
+    }
+
+    .btn-save:hover {
+        background: #17643c;
+        color: white;
+    }
+
+    .btn-cancel {
+        background: white;
+        color: #647169;
+        border: 1px solid #e3eae5;
+        border-radius: 8px;
+        padding: 11px 20px;
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+    .btn-cancel:hover {
+        background: #f6f8f7;
+        color: #202b25;
+    }
+
+    @media (max-width: 600px) {
+        .form-card {
+            padding: 20px;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .form-actions a,
+        .form-actions button {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+
+    <div class="page-heading">
+        <h2>Add New Product</h2>
+        <p>Add a new item to your grocery inventory.</p>
+    </div>
+
+    <div class="form-card">
+
+        <div class="section-heading">
+            <i class="bi bi-box-seam me-2" style="color:#258653;"></i>
+            Product Information
+        </div>
+
+        <p class="section-description">
+            Enter the product details below to add it to your inventory.
+        </p>
+
+        <form method="POST">
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label class="form-label">Product Name *</label>
+                    <input type="text"
+                           name="name"
+                           class="form-control"
+                           placeholder="Enter product name"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Category *</label>
+                    <input type="text"
+                           name="category"
+                           class="form-control"
+                           placeholder="e.g. Fruits, Vegetables, Dairy"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Unit Price (₹) *</label>
+                    <input type="number"
+                           name="unit_price"
+                           class="form-control"
+                           placeholder="0.00"
+                           step="0.01"
+                           min="0.01"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Stock Quantity *</label>
+                    <input type="number"
+                           name="stock_qty"
+                           class="form-control"
+                           placeholder="Enter available quantity"
+                           min="0"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Reorder Level *</label>
+                    <input type="number"
+                           name="reorder_level"
+                           class="form-control"
+                           value="5"
+                           min="0"
+                           required>
+                    <small class="text-muted">Low-stock alert threshold.</small>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Expiry Date</label>
+                    <input type="date"
+                           name="expiry_date"
+                           class="form-control">
+                    <small class="text-muted">Optional for products without an expiry date.</small>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('main.products') }}" class="btn-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn-save">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Add Product
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}

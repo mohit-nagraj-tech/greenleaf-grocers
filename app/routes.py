@@ -1,28 +1,53 @@
-from datetime import date, timedelta
-from decimal import Decimal
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from flask_login import login_user, logout_user, login_required, current_user
-from werkzeug.security import check_password_hash
-from app.models import User, Product, Supplier, Sale, SaleItem
-from app import db
+
+from datetime import datetime, date, timedelta
+from decimal import Decimal, InvalidOperation
 import csv
 import io
-from flask import make_response
+
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash,
+    make_response
+)
+
+from flask_login import (
+    login_user,
+    logout_user,
+    login_required,
+    current_user
+)
+
+from werkzeug.security import check_password_hash
+
+from app.models import User, Product, Supplier, Sale, SaleItem
+from app import db
+
 
 main = Blueprint("main", __name__)
 
 
-# Home page
+# --------------------------------------------------
+# HOME PAGE
+# --------------------------------------------------
+
 @main.route("/")
 def home():
     return redirect(url_for("main.login"))
 
 
-# Login page
+# --------------------------------------------------
+# LOGIN
+# --------------------------------------------------
+
 @main.route("/login", methods=["GET", "POST"])
 def login():
 
     if request.method == "POST":
+
         username = request.form.get("username")
         password = request.form.get("password")
 
@@ -37,21 +62,124 @@ def login():
     return render_template("login.html")
 
 
-# Dashboard page
+# --------------------------------------------------
+# DASHBOARD
+# --------------------------------------------------
+
 @main.route("/dashboard")
 @login_required
 def dashboard():
-    return render_template("dashboard.html", user=current_user)
+
+    today = date.today()
+    seven_days_ago = today - timedelta(days=6)
+
+    # Total Products
+    total_products = Product.query.count()
+
+    # Low Stock Products
+    low_stock_count = Product.query.filter(
+        Product.stock_qty <= Product.reorder_level
+    ).count()
+
+    # Total Inventory Value
+    inventory_value = db.session.query(
+        db.func.sum(Product.unit_price * Product.stock_qty)
+    ).scalar() or 0
+
+    # Total Sales Revenue
+    total_revenue = db.session.query(
+        db.func.sum(Sale.total_amount)
+    ).scalar() or 0
+
+    # Total Bills
+    total_bills = Sale.query.count()
+
+    # Sales for Last 7 Days
+    daily_sales = db.session.query(
+        db.func.date(Sale.sale_date).label("sale_day"),
+        db.func.sum(Sale.total_amount).label("revenue")
+    ).filter(
+        db.func.date(Sale.sale_date) >= seven_days_ago.isoformat(),
+        db.func.date(Sale.sale_date) <= today.isoformat()
+    ).group_by(
+        db.func.date(Sale.sale_date)
+    ).all()
+
+    sales_dict = {
+        str(row.sale_day): float(row.revenue)
+        for row in daily_sales
+    }
+
+    sales_labels = []
+    sales_values = []
+
+    for i in range(7):
+
+        current_day = seven_days_ago + timedelta(days=i)
+
+        sales_labels.append(current_day.strftime("%d %b"))
+
+        sales_values.append(
+            sales_dict.get(current_day.isoformat(), 0)
+        )
+
+    # Inventory by Category
+    category_stock = db.session.query(
+        Product.category,
+        db.func.sum(Product.stock_qty).label("total_stock")
+    ).group_by(
+        Product.category
+    ).all()
+
+    category_labels = [
+        row.category or "Uncategorized"
+        for row in category_stock
+    ]
+
+    category_values = [
+        int(row.total_stock or 0)
+        for row in category_stock
+    ]
+
+    # Recent Sales
+    recent_sales = Sale.query.order_by(
+        Sale.sale_date.desc()
+    ).limit(5).all()
+
+    return render_template(
+        "dashboard.html",
+        user=current_user,
+        total_products=total_products,
+        low_stock_count=low_stock_count,
+        inventory_value=inventory_value,
+        total_revenue=total_revenue,
+        total_bills=total_bills,
+        sales_labels=sales_labels,
+        sales_values=sales_values,
+        category_labels=category_labels,
+        category_values=category_values,
+        recent_sales=recent_sales,
+        today_date=datetime.now().strftime("%d %b %Y")
+    )
 
 
-# Logout
+# --------------------------------------------------
+# LOGOUT
+# --------------------------------------------------
+
 @main.route("/logout")
 @login_required
 def logout():
+
     logout_user()
+
     return redirect(url_for("main.login"))
 
-# Product Management
+
+# --------------------------------------------------
+# PRODUCT MANAGEMENT
+# --------------------------------------------------
+
 @main.route("/products")
 @login_required
 def products():
@@ -71,7 +199,11 @@ def products():
         search=search
     )
 
-# Add Product
+
+# --------------------------------------------------
+# ADD PRODUCT
+# --------------------------------------------------
+
 @main.route("/add-product", methods=["GET", "POST"])
 @login_required
 def add_product():
@@ -108,7 +240,11 @@ def add_product():
 
     return render_template("add_product.html")
 
-# Edit Product
+
+# --------------------------------------------------
+# EDIT PRODUCT
+# --------------------------------------------------
+
 @main.route("/edit-product/<int:product_id>", methods=["GET", "POST"])
 @login_required
 def edit_product(product_id):
@@ -140,12 +276,30 @@ def edit_product(product_id):
         "edit_product.html",
         product=product
     )
-# Delete Product
+
+
+# --------------------------------------------------
+# DELETE PRODUCT
+# --------------------------------------------------
+
 @main.route("/delete-product/<int:product_id>", methods=["POST"])
 @login_required
 def delete_product(product_id):
 
     product = Product.query.get_or_404(product_id)
+
+    # Prevent deleting products linked to sales history
+    existing_sale = SaleItem.query.filter_by(
+        product_id=product.id
+    ).first()
+
+    if existing_sale:
+
+        flash(
+            "This product cannot be deleted because it exists in sales records."
+        )
+
+        return redirect(url_for("main.products"))
 
     db.session.delete(product)
     db.session.commit()
@@ -153,7 +307,12 @@ def delete_product(product_id):
     flash("Product deleted successfully!")
 
     return redirect(url_for("main.products"))
-# Add Supplier
+
+
+# --------------------------------------------------
+# ADD SUPPLIER
+# --------------------------------------------------
+
 @main.route("/add-supplier", methods=["GET", "POST"])
 @login_required
 def add_supplier():
@@ -178,7 +337,12 @@ def add_supplier():
         return redirect(url_for("main.suppliers"))
 
     return render_template("add_supplier.html")
-# View Suppliers
+
+
+# --------------------------------------------------
+# VIEW SUPPLIERS
+# --------------------------------------------------
+
 @main.route("/suppliers")
 @login_required
 def suppliers():
@@ -189,7 +353,12 @@ def suppliers():
         "suppliers.html",
         suppliers=all_suppliers
     )
-# Edit Supplier
+
+
+# --------------------------------------------------
+# EDIT SUPPLIER
+# --------------------------------------------------
+
 @main.route("/edit-supplier/<int:supplier_id>", methods=["GET", "POST"])
 @login_required
 def edit_supplier(supplier_id):
@@ -212,7 +381,12 @@ def edit_supplier(supplier_id):
         "edit_supplier.html",
         supplier=supplier
     )
-# Delete Supplier
+
+
+# --------------------------------------------------
+# DELETE SUPPLIER
+# --------------------------------------------------
+
 @main.route("/delete-supplier/<int:supplier_id>", methods=["POST"])
 @login_required
 def delete_supplier(supplier_id):
@@ -225,7 +399,12 @@ def delete_supplier(supplier_id):
     flash("Supplier deleted successfully!")
 
     return redirect(url_for("main.suppliers"))
-# Inventory Management
+
+
+# --------------------------------------------------
+# INVENTORY MANAGEMENT
+# --------------------------------------------------
+
 @main.route("/inventory")
 @login_required
 def inventory():
@@ -247,7 +426,12 @@ def inventory():
         low_stock_products=low_stock_products,
         expiring_products=expiring_products
     )
-# Billing Page
+
+
+# --------------------------------------------------
+# BILLING PAGE
+# --------------------------------------------------
+
 @main.route("/billing")
 @login_required
 def billing():
@@ -262,8 +446,10 @@ def billing():
     )
 
 
+# --------------------------------------------------
+# CREATE BILL
+# --------------------------------------------------
 
-# Create Bill
 @main.route("/create-bill", methods=["POST"])
 @login_required
 def create_bill():
@@ -280,40 +466,55 @@ def create_bill():
             continue
 
         if not product_id or not quantity:
+
             flash("Please select a product and enter its quantity.")
+
             return redirect(url_for("main.billing"))
 
         try:
             product_id = int(product_id)
             quantity = int(quantity)
-        except ValueError:
+
+        except (ValueError, TypeError):
+
             flash("Invalid product or quantity.")
+
             return redirect(url_for("main.billing"))
 
         if quantity <= 0:
+
             flash("Quantity must be greater than zero.")
+
             return redirect(url_for("main.billing"))
 
         product = db.session.get(Product, product_id)
 
         if not product:
+
             flash("Selected product not found.")
+
             return redirect(url_for("main.billing"))
 
         if quantity > product.stock_qty:
+
             flash(f"Insufficient stock for {product.name}!")
+
             return redirect(url_for("main.billing"))
 
         item_total = Decimal(str(product.unit_price)) * quantity
 
         bill_items.append((product, quantity, item_total))
+
         total_amount += item_total
 
     if not bill_items:
+
         flash("Please add at least one product.")
+
         return redirect(url_for("main.billing"))
 
     try:
+
         new_sale = Sale(
             total_amount=total_amount,
             user_id=current_user.id
@@ -332,22 +533,30 @@ def create_bill():
             )
 
             product.stock_qty -= quantity
+
             db.session.add(sale_item)
 
         db.session.commit()
 
         flash("Bill created successfully!")
+
         return redirect(
             url_for("main.bill_receipt", sale_id=new_sale.id)
         )
 
     except Exception:
+
         db.session.rollback()
+
         flash("Something went wrong while creating the bill.")
 
     return redirect(url_for("main.billing"))
 
-# Bill Receipt
+
+# --------------------------------------------------
+# BILL RECEIPT
+# --------------------------------------------------
+
 @main.route("/bill/<int:sale_id>")
 @login_required
 def bill_receipt(sale_id):
@@ -361,16 +570,22 @@ def bill_receipt(sale_id):
     receipt_items = []
 
     for item in sale_items:
+
         product = db.session.get(Product, item.product_id)
+
         receipt_items.append((product, item))
 
     return render_template(
-        "bill_receipt.html",
+        "receipt.html",
         sale=sale,
         receipt_items=receipt_items
     )
 
-# Sales History
+
+# --------------------------------------------------
+# SALES HISTORY
+# --------------------------------------------------
+
 @main.route("/sales-history")
 @login_required
 def sales_history():
@@ -385,7 +600,10 @@ def sales_history():
     )
 
 
-# Sales Reports
+# --------------------------------------------------
+# SALES REPORTS
+# --------------------------------------------------
+
 @main.route("/sales-reports")
 @login_required
 def sales_reports():
@@ -410,7 +628,10 @@ def sales_reports():
 
     # Monthly Revenue
     monthly_sales = db.session.query(
-        db.func.strftime("%Y-%m", Sale.sale_date).label("sale_month"),
+        db.func.strftime(
+            "%Y-%m",
+            Sale.sale_date
+        ).label("sale_month"),
         db.func.sum(Sale.total_amount).label("revenue")
     ).group_by(
         db.func.strftime("%Y-%m", Sale.sale_date)
@@ -427,7 +648,10 @@ def sales_reports():
     )
 
 
-# Analytics Dashboard
+# --------------------------------------------------
+# ANALYTICS DASHBOARD
+# --------------------------------------------------
+
 @main.route("/analytics")
 @login_required
 def analytics():
@@ -437,9 +661,11 @@ def analytics():
         Product.name,
         db.func.sum(SaleItem.quantity).label("total_quantity")
     ).join(
-        SaleItem, Product.id == SaleItem.product_id
+        SaleItem,
+        Product.id == SaleItem.product_id
     ).group_by(
-        Product.id, Product.name
+        Product.id,
+        Product.name
     ).order_by(
         db.func.sum(SaleItem.quantity).desc()
     ).limit(10).all()
@@ -451,18 +677,32 @@ def analytics():
             SaleItem.quantity * SaleItem.price
         ).label("total_revenue")
     ).join(
-        SaleItem, Product.id == SaleItem.product_id
+        SaleItem,
+        Product.id == SaleItem.product_id
     ).group_by(
         Product.category
     ).all()
 
-    # Prepare data for charts
-    product_labels = [p.name for p in top_products]
-    product_values = [p.total_quantity for p in top_products]
+    # Prepare Product Chart Data
+    product_labels = [
+        product.name
+        for product in top_products
+    ]
 
-    category_labels = [c.category for c in category_sales]
+    product_values = [
+        product.total_quantity
+        for product in top_products
+    ]
+
+    # Prepare Category Chart Data
+    category_labels = [
+        category.category or "Uncategorized"
+        for category in category_sales
+    ]
+
     category_values = [
-        float(c.total_revenue) for c in category_sales
+        float(category.total_revenue or 0)
+        for category in category_sales
     ]
 
     return render_template(
@@ -475,7 +715,11 @@ def analytics():
         category_values=category_values
     )
 
-# Export Products to CSV
+
+# --------------------------------------------------
+# EXPORT PRODUCTS TO CSV
+# --------------------------------------------------
+
 @main.route("/export-products")
 @login_required
 def export_products():
@@ -483,6 +727,7 @@ def export_products():
     products = Product.query.all()
 
     output = io.StringIO()
+
     writer = csv.writer(output)
 
     # CSV Headers
@@ -498,6 +743,7 @@ def export_products():
 
     # Product Data
     for product in products:
+
         writer.writerow([
             product.id,
             product.name,
@@ -509,14 +755,20 @@ def export_products():
         ])
 
     response = make_response(output.getvalue())
+
     response.headers["Content-Disposition"] = (
         "attachment; filename=greenleaf_products.csv"
     )
+
     response.headers["Content-Type"] = "text/csv"
 
     return response
 
-# Import Products from CSV
+
+# --------------------------------------------------
+# IMPORT PRODUCTS FROM CSV
+# --------------------------------------------------
+
 @main.route("/import-products", methods=["POST"])
 @login_required
 def import_products():
@@ -524,11 +776,15 @@ def import_products():
     file = request.files.get("file")
 
     if not file or file.filename == "":
+
         flash("Please select a CSV file.")
+
         return redirect(url_for("main.products"))
 
     try:
+
         content = file.stream.read().decode("utf-8-sig")
+
         reader = csv.DictReader(io.StringIO(content))
 
         required_columns = [
@@ -544,34 +800,77 @@ def import_products():
             column in reader.fieldnames
             for column in required_columns
         ):
+
             flash("Invalid CSV file format.")
+
             return redirect(url_for("main.products"))
 
-        imported_count = 0
+        imported_products = []
 
         for row in reader:
-            product = Product(
-                name=row["Product Name"].strip(),
-                category=row["Category"].strip(),
-                unit_price=Decimal(row["Unit Price"]),
-                stock_qty=int(row["Stock Quantity"]),
-                reorder_level=int(row["Reorder Level"]),
-                expiry_date=(
-                    date.fromisoformat(row["Expiry Date"])
-                    if row["Expiry Date"].strip()
-                    else None
-                )
+
+            name = (row.get("Product Name") or "").strip()
+            category = (row.get("Category") or "").strip()
+
+            if not name:
+
+                raise ValueError("Product name cannot be empty.")
+
+            unit_price = Decimal(row["Unit Price"].strip())
+            stock_qty = int(row["Stock Quantity"].strip())
+            reorder_level = int(row["Reorder Level"].strip())
+
+            expiry_text = (row.get("Expiry Date") or "").strip()
+
+            expiry_date = (
+                date.fromisoformat(expiry_text)
+                if expiry_text else None
             )
 
-            db.session.add(product)
-            imported_count += 1
+            if unit_price < 0 or stock_qty < 0 or reorder_level < 0:
+
+                raise ValueError("Price and stock values cannot be negative.")
+
+            product = Product(
+                name=name,
+                category=category,
+                unit_price=unit_price,
+                stock_qty=stock_qty,
+                reorder_level=reorder_level,
+                expiry_date=expiry_date
+            )
+
+            imported_products.append(product)
+
+        if not imported_products:
+
+            flash("The CSV file does not contain any products.")
+
+            return redirect(url_for("main.products"))
+
+        db.session.add_all(imported_products)
 
         db.session.commit()
 
-        flash(f"{imported_count} products imported successfully!")
+        flash(
+            f"{len(imported_products)} products imported successfully!"
+        )
+
+    except (
+        ValueError,
+        InvalidOperation,
+        KeyError,
+        UnicodeDecodeError
+    ):
+
+        db.session.rollback()
+
+        flash("Import failed. Please check your CSV data and format.")
 
     except Exception:
+
         db.session.rollback()
-        flash("Import failed. Please check your CSV file.")
+
+        flash("Something went wrong while importing products.")
 
     return redirect(url_for("main.products"))

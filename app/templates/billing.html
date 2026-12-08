@@ -1,90 +1,468 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Billing - GreenLeaf Grocers</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>GreenLeaf Grocers - Billing System</h1>
+{% block title %}Billing - GreenLeaf Grocers{% endblock %}
+{% block header_title %}Billing{% endblock %}
 
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p style="color: green;">{{ message }}</p>
+{% block extra_css %}
+<style>
+.billing-heading {
+    display:flex; justify-content:space-between; align-items:center;
+    gap:15px; flex-wrap:wrap; margin-bottom:25px;
+}
+.billing-heading h2 {
+    font-size:25px; font-weight:800; margin:0 0 5px; letter-spacing:-.5px;
+}
+.billing-heading p { color:var(--muted); font-size:13px; margin:0; }
+.billing-status {
+    display:flex; align-items:center; gap:7px;
+    background:#eaf6ee; color:#258653; border-radius:30px;
+    padding:9px 14px; font-size:12px; font-weight:700;
+}
+.billing-card {
+    background:#fff; border:1px solid var(--border);
+    border-radius:14px; overflow:hidden;
+    box-shadow:0 3px 12px rgba(25,55,35,.025);
+}
+.billing-card-header {
+    padding:21px 23px; border-bottom:1px solid var(--border);
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+}
+.billing-card-header h5 { font-size:15px; font-weight:750; margin:0; }
+.billing-card-header p { color:var(--muted); font-size:12px; margin:5px 0 0; }
+.billing-card-body { padding:23px; }
+.section-label {
+    font-size:11px; font-weight:800; color:#8a968e;
+    letter-spacing:.8px; text-transform:uppercase; margin-bottom:13px;
+}
+.billing-note {
+    display:flex; align-items:flex-start; gap:10px;
+    padding:13px 15px; border-radius:10px;
+    background:#eff8f1; border:1px solid #dcefe1;
+    color:#39744f; font-size:12px; line-height:1.6; margin-bottom:23px;
+}
+.billing-note i { font-size:16px; }
+.item-row {
+    display:grid;
+    grid-template-columns:minmax(0, 2fr) minmax(90px, .8fr) minmax(100px, 1fr) 38px;
+    gap:12px; align-items:end; padding:16px;
+    border:1px solid var(--border); border-radius:11px;
+    margin-bottom:12px; background:#fff;
+}
+.billing-form label {
+    display:block; font-size:12px; font-weight:700;
+    color:#536158; margin-bottom:7px;
+}
+.billing-form .form-control,
+.billing-form .form-select {
+    min-height:43px; border:1px solid #e5ebe7;
+    border-radius:8px; padding:10px 12px;
+    font-size:13px; color:#344239; box-shadow:none;
+}
+.billing-form .form-control:focus,
+.billing-form .form-select:focus {
+    border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(37,134,83,.10);
+}
+.item-price {
+    min-height:43px; display:flex; align-items:center;
+    padding:10px 12px; border-radius:8px;
+    background:#f6f8f7; color:#344239; font-size:13px; font-weight:700;
+}
+.remove-item {
+    height:40px; width:38px; border:1px solid #f1dede;
+    background:#fff7f7; color:#d35b5b; border-radius:8px; transition:.2s;
+}
+.remove-item:hover { background:#ffecec; }
+.remove-item:disabled { opacity:.45; cursor:not-allowed; }
+.add-item-btn {
+    border:1px dashed #a9cbb3; background:#f5faf6;
+    color:#258653; border-radius:9px; padding:11px 15px;
+    font-size:12px; font-weight:750; width:100%; transition:.2s;
+}
+.add-item-btn:hover { background:#eaf5ed; }
+.billing-summary { padding:22px; position:sticky; top:25px; }
+.summary-title { font-size:15px; font-weight:800; margin:0; }
+.summary-icon {
+    height:38px; width:38px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    background:#eaf5ed; color:#258653; font-size:17px;
+}
+.summary-count {
+    background:#f5f8f6; border:1px solid var(--border);
+    border-radius:10px; padding:15px; margin:22px 0 18px;
+}
+.summary-count span {
+    display:block; font-size:11px; color:var(--muted); margin-bottom:5px;
+}
+.summary-count strong { font-size:23px; font-weight:800; color:#26372c; }
+.summary-line {
+    display:flex; justify-content:space-between; align-items:center;
+    gap:10px; padding:13px 0; border-bottom:1px solid var(--border);
+    font-size:13px; color:#738077;
+}
+.summary-line strong { color:#344239; font-weight:700; }
+.summary-total {
+    display:flex; justify-content:space-between; align-items:center;
+    gap:10px; padding:20px 0; font-size:14px; font-weight:800;
+}
+.summary-total strong { color:#258653; font-size:23px; }
+.summary-hint {
+    background:#f5f8f6; padding:12px; border-radius:9px;
+    color:#7b887f; font-size:11px; line-height:1.6; margin-bottom:17px;
+}
+.billing-submit {
+    width:100%; min-height:47px; border-radius:9px;
+    font-size:13px; font-weight:750;
+    background:#258653; border:1px solid #258653;
+}
+.billing-submit:hover { background:#176b40; border-color:#176b40; }
+.empty-products {
+    padding:25px; text-align:center;
+    background:#f8faf8; border-radius:10px;
+    color:var(--muted); font-size:13px;
+}
+@media(max-width:767px) {
+    .billing-card-body { padding:16px; }
+    .billing-card-header { padding:17px; }
+    .billing-summary { position:static; }
+    .item-row { grid-template-columns:1fr 1fr; gap:12px; }
+    .item-product { grid-column:1 / -1; }
+    .item-row .remove-wrap {
+        grid-column:1 / -1; display:flex; justify-content:flex-end;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="billing-heading">
+    <div>
+        <h2>Create New Bill</h2>
+        <p>Create customer bills and manage transactions easily.</p>
+    </div>
+    <div class="billing-status">
+        <i class="bi bi-shield-check"></i>
+        Inventory Sync Enabled
+    </div>
+</div>
+
+{% if products %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="billing-card">
+            <div class="billing-card-header">
+                <div>
+                    <h5><i class="bi bi-receipt text-success me-2"></i>Bill Details</h5>
+                    <p>Add products and specify the required quantities.</p>
+                </div>
+                <span class="badge rounded-pill text-bg-light" id="itemBadge">1 Item</span>
+            </div>
+
+            <div class="billing-card-body">
+                <div class="billing-note">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <div>
+                        <strong>Automatic inventory update</strong><br>
+                        Stock is deducted automatically after the bill is successfully created.
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('main.create_bill') }}"
+                      class="billing-form" id="billingForm">
+                    <div class="section-label">Products & quantities</div>
+
+                    <div id="itemContainer">
+                        <div class="item-row">
+                            <div class="item-product">
+                                <label>Select Product</label>
+                                <select class="form-select product-select" name="product_id" required>
+                                    <option value="">Choose a product</option>
+                                    {% for product in products %}
+                                    {% if product.stock_qty > 0 %}
+                                    <option value="{{ product.id }}"
+                                            data-price="{{ product.unit_price }}"
+                                            data-stock="{{ product.stock_qty }}">
+                                        {{ product.name }} (Stock: {{ product.stock_qty }})
+                                    </option>
+                                    {% endif %}
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label>Quantity</label>
+                                <input type="number" class="form-control quantity-input"
+                                       name="quantity" min="1" value="1" required>
+                            </div>
+
+                            <div>
+                                <label>Unit Price</label>
+                                <div class="item-price price-display">₹0.00</div>
+                            </div>
+
+                            <div class="remove-wrap">
+                                <button type="button" class="remove-item"
+                                        title="Remove product" disabled>
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="add-item-btn mb-4" id="addItemBtn">
+                        <i class="bi bi-plus-circle me-2"></i>Add Another Product
+                    </button>
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-3 border-top">
+                        <span class="text-muted small">
+                            <i class="bi bi-lock me-1"></i>Final prices are verified by the server.
+                        </span>
+                        <button type="submit" class="btn btn-success billing-submit"
+                                style="width:auto;padding:0 25px;" id="submitBill">
+                            <i class="bi bi-check-circle me-2"></i>Create Bill
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="billing-card billing-summary">
+            <div class="d-flex align-items-center gap-3">
+                <div class="summary-icon"><i class="bi bi-calculator"></i></div>
+                <div>
+                    <h5 class="summary-title">Bill Summary</h5>
+                    <small class="text-muted">Current transaction</small>
+                </div>
+            </div>
+
+            <div class="summary-count">
+                <span>Products selected</span>
+                <strong id="summaryCount">0</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Total items</span>
+                <strong id="summaryQuantity">0</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Subtotal</span>
+                <strong id="summarySubtotal">₹0.00</strong>
+            </div>
+
+            <div class="summary-total">
+                <span>Total Amount</span>
+                <strong id="summaryTotal">₹0.00</strong>
+            </div>
+
+            <div class="summary-hint">
+                <i class="bi bi-info-circle me-1"></i>
+                This is an estimated total. The server calculates the final bill using saved product prices.
+            </div>
+
+            <div class="d-flex align-items-center gap-2 text-success small fw-semibold">
+                <i class="bi bi-check-circle-fill"></i>
+                Ready for checkout
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="billing-card">
+    <div class="empty-products">
+        <i class="bi bi-box-seam fs-1 d-block mb-3"></i>
+        <h5 class="fw-bold text-dark">No products available</h5>
+        <p class="mb-3">Add products with available stock before creating a bill.</p>
+        <a href="{{ url_for('main.add_product') }}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Add Product
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if products %}
+<script>
+const itemContainer = document.getElementById("itemContainer");
+const addItemBtn = document.getElementById("addItemBtn");
+
+function formatRupees(amount) {
+    return "₹" + amount.toFixed(2);
+}
+
+function createProductOptions() {
+    return `
+        <option value="">Choose a product</option>
+        {% for product in products %}
+        {% if product.stock_qty > 0 %}
+        <option value="{{ product.id }}"
+                data-price="{{ product.unit_price }}"
+                data-stock="{{ product.stock_qty }}">
+            {{ product.name }} (Stock: {{ product.stock_qty }})
+        </option>
+        {% endif %}
         {% endfor %}
-    {% endwith %}
+    `;
+}
 
-    <hr>
+function createItemRow() {
+    const row = document.createElement("div");
+    row.className = "item-row";
+    row.innerHTML = `
+        <div class="item-product">
+            <label>Select Product</label>
+            <select class="form-select product-select" name="product_id" required>
+                ${createProductOptions()}
+            </select>
+        </div>
+        <div>
+            <label>Quantity</label>
+            <input type="number" class="form-control quantity-input"
+                   name="quantity" min="1" value="1" required>
+        </div>
+        <div>
+            <label>Unit Price</label>
+            <div class="item-price price-display">₹0.00</div>
+        </div>
+        <div class="remove-wrap">
+            <button type="button" class="remove-item" title="Remove product">
+                <i class="bi bi-trash3"></i>
+            </button>
+        </div>
+    `;
+    itemContainer.appendChild(row);
+    updateBilling();
+}
 
-    <h2>Available Products</h2>
+function updateBilling() {
+    let subtotal = 0;
+    let totalQuantity = 0;
+    let selectedCount = 0;
 
-    {% if products %}
-        <table border="1" cellpadding="10">
-            <tr>
-                <th>Product Name</th>
-                <th>Category</th>
-                <th>Price</th>
-                <th>Available Stock</th>
-            </tr>
+    const rows = itemContainer.querySelectorAll(".item-row");
 
-            {% for product in products %}
-            <tr>
-                <td>{{ product.name }}</td>
-                <td>{{ product.category }}</td>
-                <td>₹{{ product.unit_price }}</td>
-                <td>{{ product.stock_qty }}</td>
-            </tr>
-            {% endfor %}
-        </table>
-    {% else %}
-        <p>No products currently available.</p>
-    {% endif %}
+    rows.forEach(row => {
+        const select = row.querySelector(".product-select");
+        const quantityInput = row.querySelector(".quantity-input");
+        const priceDisplay = row.querySelector(".price-display");
+        const removeButton = row.querySelector(".remove-item");
+        const option = select.options[select.selectedIndex];
 
-    <hr>
+        const price = option && option.value ? parseFloat(option.dataset.price) || 0 : 0;
+        const stock = option && option.value ? parseInt(option.dataset.stock) || 0 : 0;
 
-    <h2>Create New Bill</h2>
+        quantityInput.max = stock > 0 ? stock : "";
+        quantityInput.disabled = !select.value;
 
-    <form method="POST" action="{{ url_for('main.create_bill') }}">
+        let quantity = parseInt(quantityInput.value) || 0;
+        if (quantity < 1) {
+            quantity = 1;
+            quantityInput.value = 1;
+        }
 
-        <table border="1" cellpadding="10">
-            <tr>
-                <th>Select Product</th>
-                <th>Quantity</th>
-            </tr>
+        priceDisplay.textContent = formatRupees(price);
 
-            {% for i in range(3) %}
-            <tr>
-                <td>
-                    <select name="product_id">
-                        <option value="">Choose Product</option>
+        if (select.value) {
+            selectedCount++;
+            subtotal += price * quantity;
+            totalQuantity += quantity;
+        }
 
-                        {% for product in products %}
-                        <option value="{{ product.id }}">
-                            {{ product.name }} - ₹{{ product.unit_price }}
-                            (Stock: {{ product.stock_qty }})
-                        </option>
-                        {% endfor %}
+        removeButton.disabled = rows.length === 1;
+    });
 
-                    </select>
-                </td>
+    document.getElementById("summaryCount").textContent = selectedCount;
+    document.getElementById("summaryQuantity").textContent = totalQuantity;
+    document.getElementById("summarySubtotal").textContent = formatRupees(subtotal);
+    document.getElementById("summaryTotal").textContent = formatRupees(subtotal);
+    document.getElementById("itemBadge").textContent =
+        rows.length + (rows.length === 1 ? " Item" : " Items");
+}
 
-                <td>
-                    <input type="number" name="quantity" min="1">
-                </td>
-            </tr>
-            {% endfor %}
+itemContainer.addEventListener("change", function(event) {
+    if (event.target.classList.contains("product-select")) {
+        const row = event.target.closest(".item-row");
+        const quantityInput = row.querySelector(".quantity-input");
+        const option = event.target.options[event.target.selectedIndex];
 
-        </table>
+        quantityInput.value = 1;
+        if (option.value) {
+            quantityInput.max = option.dataset.stock;
+        } else {
+            quantityInput.removeAttribute("max");
+        }
+        updateBilling();
+    }
+});
 
-        <br>
+itemContainer.addEventListener("input", function(event) {
+    if (event.target.classList.contains("quantity-input")) {
+        const row = event.target.closest(".item-row");
+        const select = row.querySelector(".product-select");
+        const option = select.options[select.selectedIndex];
+        const stock = option && option.value ? parseInt(option.dataset.stock) || 0 : 0;
 
-        <button type="submit">Create Bill</button>
+        let quantity = parseInt(event.target.value) || 1;
+        if (stock > 0 && quantity > stock) {
+            quantity = stock;
+            event.target.value = stock;
+        }
+        if (quantity < 1) {
+            quantity = 1;
+            event.target.value = 1;
+        }
+        updateBilling();
+    }
+});
 
-    </form>
+itemContainer.addEventListener("click", function(event) {
+    const removeButton = event.target.closest(".remove-item");
+    if (removeButton && itemContainer.querySelectorAll(".item-row").length > 1) {
+        removeButton.closest(".item-row").remove();
+        updateBilling();
+    }
+});
 
-    <br>
+addItemBtn.addEventListener("click", createItemRow);
 
-    <a href="{{ url_for('main.dashboard') }}">Back to Dashboard</a>
+document.getElementById("billingForm").addEventListener("submit", function(event) {
+    const rows = itemContainer.querySelectorAll(".item-row");
+    let valid = true;
 
-</body>
-</html>
+    rows.forEach(row => {
+        const select = row.querySelector(".product-select");
+        const quantity = row.querySelector(".quantity-input");
+        const option = select.options[select.selectedIndex];
+
+        if (!select.value) {
+            valid = false;
+            select.classList.add("is-invalid");
+        } else {
+            select.classList.remove("is-invalid");
+            const stock = parseInt(option.dataset.stock) || 0;
+            const requested = parseInt(quantity.value) || 0;
+
+            if (requested < 1 || requested > stock) {
+                valid = false;
+                quantity.classList.add("is-invalid");
+            } else {
+                quantity.classList.remove("is-invalid");
+            }
+        }
+    });
+
+    if (!valid) {
+        event.preventDefault();
+        alert("Please select valid products and quantities within available stock.");
+    }
+});
+
+updateBilling();
+</script>
+{% endif %}
+{% endblock %}
