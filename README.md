@@ -1,43 +1,48 @@
-
 # GreenLeaf Grocers
 ### Inventory & Sales Management System with Analytics Dashboard
 
+A web-based grocery store management application built using Python, Flask and SQLite. GreenLeaf Grocers simplifies daily store operations through centralized product management, inventory tracking, billing, sales reporting and business analytics.
+
 ## 1. Project Overview
 
-GreenLeaf Grocers is a Python-based web application designed to manage grocery store operations.
+GreenLeaf Grocers is designed to help grocery store administrators manage their business efficiently through an easy-to-use web interface.
 
-It helps administrators manage products, suppliers, inventory, billing, sales records and business analytics through a centralized system.
+The application integrates inventory management, supplier management, billing and sales analytics into one centralized platform.
 
 ## 2. Technologies Used
 
-- Python
-- Flask
-- Flask-SQLAlchemy
-- Flask-Login
-- SQLite Database
-- HTML
-- CSS
-- JavaScript
-- Chart.js
-- Pytest
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming |
+| Flask | Web application framework |
+| Flask-SQLAlchemy | Database management |
+| Flask-Login | User authentication |
+| SQLite | Database |
+| HTML & CSS | Frontend design |
+| JavaScript | Interactive functionality |
+| Bootstrap | Responsive UI |
+| Chart.js | Data visualization |
+| Pytest | Automated testing |
 
 ## 3. Key Features
 
 - Admin and user authentication
-- Product management (Add, Edit, Delete, Search)
+- Product management (Add, Edit, Delete and Search)
 - Supplier management
-- Inventory management
+- Inventory and stock management
 - Low-stock alerts
 - Product expiry alerts
-- Billing system
+- Multi-product billing system
 - Automatic stock deduction after billing
+- Receipt generation
 - Sales history
 - Daily and monthly sales reports
-- Analytics dashboard
+- Interactive analytics dashboard
 - Top-selling products analysis
 - Category-wise sales analysis
 - CSV product import and export
-- Automated testing
+- Automated application testing
+- Responsive dashboard interface
 
 ## 4. Project Structure
 
@@ -45,8 +50,8 @@ It helps administrators manage products, suppliers, inventory, billing, sales re
 greenleaf-grocers/
 │
 ├── app/
-│   ├── templates/
 │   ├── static/
+│   ├── templates/
 │   ├── __init__.py
 │   ├── models.py
 │   └── routes.py
@@ -55,32 +60,44 @@ greenleaf-grocers/
 │   └── test_app.py
 │
 ├── config.py
-├── run.py
 ├── create_admin.py
 ├── requirements.txt
+├── run.py
 ├── README.md
-└── greenleaf.db
+└── .gitignore
 ```
 
-## 5. Installation
+The SQLite database is generated locally and is not required to be committed to GitHub.
 
-Clone or download the project.
+## 5. Installation and Setup
 
-Open the project folder in VS Code.
+### Step 1: Clone the repository
 
-Create a virtual environment:
+```bash
+git clone https://github.com/mohit-nagraj-tech/greenleaf-grocers.git
+```
+
+### Step 2: Open the project folder
+
+```bash
+cd greenleaf-grocers
+```
+
+### Step 3: Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it in Windows PowerShell:
+### Step 4: Activate the environment
+
+Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+### Step 5: Install dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -88,7 +105,7 @@ pip install -r requirements.txt
 
 ## 6. Run the Application
 
-Create the admin account if it does not already exist:
+Create the administrator account:
 
 ```bash
 python create_admin.py
@@ -100,32 +117,32 @@ Start the Flask application:
 python run.py
 ```
 
-Open your browser and visit:
+Open your browser:
 
+```text
 http://127.0.0.1:5000
+```
 
-## 7. Default Admin Login
+Use the administrator credentials configured for your local application.
 
-Username: admin
+## 7. Run Automated Tests
 
-Password: Admin@123
-
-Change the default password before deploying the application.
-
-## 8. Run Automated Tests
-
-Execute:
+Execute the following command:
 
 ```bash
 python -m pytest tests/test_app.py -v
 ```
 
-Current test milestone: 10 passing tests.
+**Testing milestone:** 10 passing tests (as recorded in the current project documentation).
 
-## 9. Project Objective
+## 8. Project Objective
 
-The objective is to simplify grocery store management by integrating inventory tracking, billing, sales reporting and analytics into one web-based application.
+The objective of GreenLeaf Grocers is to simplify grocery store operations by integrating inventory tracking, billing, sales reporting and analytics into one web-based management system.
 
-## 10. Developed Using
+It demonstrates practical implementation of Python programming, database management, backend development, frontend design and data visualization.
 
-Python, Flask and SQLite.
+## 9. Developer
+
+**Developed using:** Python, Flask, SQLite, HTML, CSS and JavaScript.
+
+**Repository:** [GreenLeaf Grocers on GitHub](https://github.com/mohit-nagraj-tech/greenleaf-grocers)
