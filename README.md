@@ -167,3 +167,8 @@ GreenLeaf Grocers demonstrates practical full-stack development using Python, Fl
 **GitHub:** https://github.com/mohit-nagraj-tech/greenleaf-grocers
 
 **Live Project:** https://greenleaf-grocers-j5s6.onrender.com
+
+## 📸 Screenshots
+
+### Dashboard
+![GreenLeaf Dashboard](screenshots/dashboard.png)
