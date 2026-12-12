@@ -170,5 +170,26 @@ GreenLeaf Grocers demonstrates practical full-stack development using Python, Fl
 
 ## 📸 Screenshots
 
-### Dashboard
-![GreenLeaf Dashboard](screenshots/dashboard.png)
+### 1. Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### 2. Product Management
+![Products](screenshots/products.png)
+
+### 3. Supplier Management
+![Suppliers](screenshots/suppliers.png)
+
+### 4. Inventory Management
+![Inventory](screenshots/inventory.png)
+
+### 5. Billing System
+![Billing](screenshots/billing.png)
+
+### 6. Sales History
+![Sales History](screenshots/sales-history.png)
+
+### 7. Sales Reports
+![Sales Reports](screenshots/sales-reports.png)
+
+### 8. Analytics Dashboard
+![Analytics](screenshots/analytics.png)
