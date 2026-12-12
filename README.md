@@ -1,95 +1,86 @@
 # GreenLeaf Grocers
 ### Inventory & Sales Management System with Analytics Dashboard
 
-A web-based grocery store management application built using Python, Flask and SQLite. GreenLeaf Grocers simplifies daily store operations through centralized product management, inventory tracking, billing, sales reporting and business analytics.
+GreenLeaf Grocers is a web-based grocery store management application built with Python and Flask. It brings product management, supplier management, inventory monitoring, billing, sales reports, and business analytics into one responsive dashboard.
 
-## 1. Project Overview
+**Live Application:** https://greenleaf-grocers-j5s6.onrender.com  
+**GitHub Repository:** https://github.com/mohit-nagraj-tech/greenleaf-grocers
 
-GreenLeaf Grocers is designed to help grocery store administrators manage their business efficiently through an easy-to-use web interface.
+## Overview
 
-The application integrates inventory management, supplier management, billing and sales analytics into one centralized platform.
+The application helps grocery store administrators manage daily operations through a centralized platform. It supports inventory tracking, customer billing, sales history, reporting, and visual analytics.
 
-## 2. Technologies Used
+## Features
 
-| Technology | Purpose |
-|---|---|
-| Python | Backend programming |
-| Flask | Web application framework |
-| Flask-SQLAlchemy | Database management |
-| Flask-Login | User authentication |
-| SQLite | Database |
-| HTML & CSS | Frontend design |
-| JavaScript | Interactive functionality |
-| Bootstrap | Responsive UI |
-| Chart.js | Data visualization |
-| Pytest | Automated testing |
-
-## 3. Key Features
-
-- Admin and user authentication
-- Product management (Add, Edit, Delete and Search)
+- Admin authentication and protected pages
+- Product management: add, edit, delete and search
 - Supplier management
-- Inventory and stock management
-- Low-stock alerts
-- Product expiry alerts
+- Inventory and stock monitoring
+- Low-stock alerts and expiry information
 - Multi-product billing system
 - Automatic stock deduction after billing
 - Receipt generation
 - Sales history
 - Daily and monthly sales reports
 - Interactive analytics dashboard
-- Top-selling products analysis
+- Best-selling product analysis
 - Category-wise sales analysis
 - CSV product import and export
-- Automated application testing
-- Responsive dashboard interface
+- Responsive user interface
 
-## 4. Project Structure
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming |
+| Flask | Web framework |
+| Flask-SQLAlchemy | Database ORM |
+| Flask-Login | Authentication |
+| SQLite | Local development |
+| PostgreSQL (Neon) | Production database |
+| HTML, CSS, JavaScript | Frontend |
+| Bootstrap | Responsive UI |
+| Chart.js | Data visualization |
+| Gunicorn | Production server |
+| Render | Hosting |
+| Pytest | Automated testing |
+
+## Project Structure
 
 ```text
 greenleaf-grocers/
-│
 ├── app/
-│   ├── static/
 │   ├── templates/
 │   ├── __init__.py
 │   ├── models.py
 │   └── routes.py
-│
 ├── tests/
 │   └── test_app.py
-│
 ├── config.py
 ├── create_admin.py
+├── migrate_to_neon.py
+├── render.yaml
 ├── requirements.txt
 ├── run.py
-├── README.md
-└── .gitignore
+└── README.md
 ```
 
-The SQLite database is generated locally and is not required to be committed to GitHub.
+## Installation and Setup
 
-## 5. Installation and Setup
-
-### Step 1: Clone the repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/mohit-nagraj-tech/greenleaf-grocers.git
-```
-
-### Step 2: Open the project folder
-
-```bash
 cd greenleaf-grocers
 ```
 
-### Step 3: Create a virtual environment
+### 2. Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-### Step 4: Activate the environment
+### 3. Activate the environment
 
 Windows PowerShell:
 
@@ -97,52 +88,82 @@ Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 ```
 
-### Step 5: Install dependencies
+### 4. Install dependencies
 
 ```bash
 pip install -r requirements.txt
+pip install pytest
 ```
 
-## 6. Run the Application
+### 5. Configure the database
 
-Create the administrator account:
+By default, the application uses SQLite locally.
+
+To use PostgreSQL locally, configure the `DATABASE_URL` environment variable with your PostgreSQL connection string. Never commit database credentials.
+
+### 6. Create an administrator account
 
 ```bash
 python create_admin.py
 ```
 
-Start the Flask application:
+The script securely prompts for an administrator password.
+
+### 7. Run the application
 
 ```bash
 python run.py
 ```
 
-Open your browser:
+Open:
 
-```text
-http://127.0.0.1:5000
-```
+`http://127.0.0.1:5000`
 
-Use the administrator credentials configured for your local application.
+## Automated Testing
 
-## 7. Run Automated Tests
-
-Execute the following command:
+Run the test suite:
 
 ```bash
 python -m pytest tests/test_app.py -v
 ```
 
-**Testing milestone:** 10 passing tests (as recorded in the current project documentation).
+The current test module contains 10 checks covering login-page access, home-page redirection, and authentication protection for important routes.
 
-## 8. Project Objective
+## Deployment
 
-The objective of GreenLeaf Grocers is to simplify grocery store operations by integrating inventory tracking, billing, sales reporting and analytics into one web-based management system.
+The application is deployed using:
 
-It demonstrates practical implementation of Python programming, database management, backend development, frontend design and data visualization.
+- **Render:** Flask web application hosting
+- **Neon PostgreSQL:** Persistent production database
+- **Gunicorn:** Production WSGI server
 
-## 9. Developer
+The deployment configuration is maintained in `render.yaml`.
 
-**Developed using:** Python, Flask, SQLite, HTML, CSS and JavaScript.
+Production environment variables:
 
-**Repository:** [GreenLeaf Grocers on GitHub](https://github.com/mohit-nagraj-tech/greenleaf-grocers)
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Session security |
+| `DATABASE_URL` | PostgreSQL connection |
+| `SESSION_COOKIE_SECURE` | Secure HTTPS cookies |
+| `PYTHON_VERSION` | Python runtime |
+
+Keep all credentials in the hosting provider's environment settings, not in source code or GitHub.
+
+**Free-tier note:** Render free services may spin down after inactivity, causing slower first requests. Free database services also have usage limits.
+
+## Database Migration
+
+The project includes `migrate_to_neon.py`, which was used to transfer existing SQLite records to Neon PostgreSQL while preserving record IDs.
+
+This is a one-time migration utility and should not be rerun against a database that already contains the migrated records.
+
+## Project Objective
+
+GreenLeaf Grocers demonstrates practical full-stack development using Python, Flask, relational databases, authentication, CRUD operations, inventory workflows, billing, reporting, data visualization, and cloud deployment.
+
+## Developer
+
+**GitHub:** https://github.com/mohit-nagraj-tech/greenleaf-grocers
+
+**Live Project:** https://greenleaf-grocers-j5s6.onrender.com
